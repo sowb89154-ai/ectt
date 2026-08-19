@@ -14,16 +14,296 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      announcements: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          published_by: string | null
+          title: string
+        }
+        Insert: {
+          content?: string
+          created_at?: string
+          id?: string
+          published_by?: string | null
+          title: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          published_by?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      attendance: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          member_id: string
+          session_date: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          member_id: string
+          session_date?: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          member_id?: string
+          session_date?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          id: string
+          target: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          target?: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          target?: string
+        }
+        Relationships: []
+      }
+      candidates: {
+        Row: {
+          election_id: string
+          id: string
+          nom: string
+          votes: number
+        }
+        Insert: {
+          election_id: string
+          id?: string
+          nom: string
+          votes?: number
+        }
+        Update: {
+          election_id?: string
+          id?: string
+          nom?: string
+          votes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "candidates_election_id_fkey"
+            columns: ["election_id"]
+            isOneToOne: false
+            referencedRelation: "elections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      elections: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          titre: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          titre?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          titre?: string
+        }
+        Relationships: []
+      }
+      point_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          member_id: string
+          points: number
+          reason: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          member_id: string
+          points?: number
+          reason?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          member_id?: string
+          points?: number
+          reason?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          active: boolean
+          badge: string
+          created_at: string
+          email: string
+          id: string
+          nom: string
+          points: number
+          pole: string
+          prenom: string
+        }
+        Insert: {
+          active?: boolean
+          badge?: string
+          created_at?: string
+          email?: string
+          id: string
+          nom?: string
+          points?: number
+          pole?: string
+          prenom?: string
+        }
+        Update: {
+          active?: boolean
+          badge?: string
+          created_at?: string
+          email?: string
+          id?: string
+          nom?: string
+          points?: number
+          pole?: string
+          prenom?: string
+        }
+        Relationships: []
+      }
+      transactions: {
+        Row: {
+          categorie: string
+          created_at: string
+          created_by: string | null
+          description: string
+          id: string
+          montant: number
+          type: string
+        }
+        Insert: {
+          categorie?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          montant?: number
+          type?: string
+        }
+        Update: {
+          categorie?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          montant?: number
+          type?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      votes: {
+        Row: {
+          candidate_id: string
+          created_at: string
+          election_id: string
+          id: string
+          voter_id: string
+        }
+        Insert: {
+          candidate_id: string
+          created_at?: string
+          election_id: string
+          id?: string
+          voter_id: string
+        }
+        Update: {
+          candidate_id?: string
+          created_at?: string
+          election_id?: string
+          id?: string
+          voter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "votes_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "candidates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_election_id_fkey"
+            columns: ["election_id"]
+            isOneToOne: false
+            referencedRelation: "elections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "bureau" | "membre"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +430,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "bureau", "membre"],
+    },
   },
 } as const
