@@ -141,7 +141,10 @@ function AuthPage() {
               type="button"
               className="text-muted-foreground underline-offset-4 hover:underline"
               onClick={async () => {
-                if (!email.trim()) return toast.error("Saisissez votre email d'abord");
+                if (!email.trim()) {
+                  toast.error("Saisissez votre email d'abord");
+                  return;
+                }
                 const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
                   redirectTo: window.location.origin,
                 });
