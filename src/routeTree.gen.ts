@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AnnoncesRouteImport } from './routes/annonces'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FinancesRouteImport } from './routes/finances'
 import { Route as MembresRouteImport } from './routes/membres'
@@ -17,6 +18,11 @@ import { Route as MembresRouteImport } from './routes/membres'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnnoncesRoute = AnnoncesRouteImport.update({
+  id: '/annonces',
+  path: '/annonces',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -37,12 +43,14 @@ const MembresRoute = MembresRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/annonces': typeof AnnoncesRoute
   '/auth': typeof AuthRoute
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/annonces': typeof AnnoncesRoute
   '/auth': typeof AuthRoute
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRoute
@@ -50,20 +58,22 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/annonces': typeof AnnoncesRoute
   '/auth': typeof AuthRoute
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/finances' | '/membres'
+  fullPaths: '/' | '/annonces' | '/auth' | '/finances' | '/membres'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/finances' | '/membres'
-  id: '__root__' | '/' | '/auth' | '/finances' | '/membres'
+  to: '/' | '/annonces' | '/auth' | '/finances' | '/membres'
+  id: '__root__' | '/' | '/annonces' | '/auth' | '/finances' | '/membres'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AnnoncesRoute: typeof AnnoncesRoute
   AuthRoute: typeof AuthRoute
   FinancesRoute: typeof FinancesRoute
   MembresRoute: typeof MembresRoute
@@ -76,6 +86,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/annonces': {
+      id: '/annonces'
+      path: '/annonces'
+      fullPath: '/annonces'
+      preLoaderRoute: typeof AnnoncesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -104,6 +121,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AnnoncesRoute: AnnoncesRoute,
   AuthRoute: AuthRoute,
   FinancesRoute: FinancesRoute,
   MembresRoute: MembresRoute,
