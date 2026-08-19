@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AnnoncesRouteImport } from './routes/annonces'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ElectionsRouteImport } from './routes/elections'
+import { Route as FinancesRouteImport } from './routes/finances'
+import { Route as MembresRouteImport } from './routes/membres'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnnoncesRoute = AnnoncesRouteImport.update({
+  id: '/annonces',
+  path: '/annonces',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ElectionsRoute = ElectionsRouteImport.update({
+  id: '/elections',
+  path: '/elections',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinancesRoute = FinancesRouteImport.update({
+  id: '/finances',
+  path: '/finances',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MembresRoute = MembresRouteImport.update({
+  id: '/membres',
+  path: '/membres',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/annonces': typeof AnnoncesRoute
+  '/auth': typeof AuthRoute
+  '/elections': typeof ElectionsRoute
+  '/finances': typeof FinancesRoute
+  '/membres': typeof MembresRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/annonces': typeof AnnoncesRoute
+  '/auth': typeof AuthRoute
+  '/elections': typeof ElectionsRoute
+  '/finances': typeof FinancesRoute
+  '/membres': typeof MembresRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/annonces': typeof AnnoncesRoute
+  '/auth': typeof AuthRoute
+  '/elections': typeof ElectionsRoute
+  '/finances': typeof FinancesRoute
+  '/membres': typeof MembresRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/annonces'
+    | '/auth'
+    | '/elections'
+    | '/finances'
+    | '/membres'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/admin'
+    | '/annonces'
+    | '/auth'
+    | '/elections'
+    | '/finances'
+    | '/membres'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/annonces'
+    | '/auth'
+    | '/elections'
+    | '/finances'
+    | '/membres'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
+  AnnoncesRoute: typeof AnnoncesRoute
+  AuthRoute: typeof AuthRoute
+  ElectionsRoute: typeof ElectionsRoute
+  FinancesRoute: typeof FinancesRoute
+  MembresRoute: typeof MembresRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/annonces': {
+      id: '/annonces'
+      path: '/annonces'
+      fullPath: '/annonces'
+      preLoaderRoute: typeof AnnoncesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/elections': {
+      id: '/elections'
+      path: '/elections'
+      fullPath: '/elections'
+      preLoaderRoute: typeof ElectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/finances': {
+      id: '/finances'
+      path: '/finances'
+      fullPath: '/finances'
+      preLoaderRoute: typeof FinancesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/membres': {
+      id: '/membres'
+      path: '/membres'
+      fullPath: '/membres'
+      preLoaderRoute: typeof MembresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
+  AnnoncesRoute: AnnoncesRoute,
+  AuthRoute: AuthRoute,
+  ElectionsRoute: ElectionsRoute,
+  FinancesRoute: FinancesRoute,
+  MembresRoute: MembresRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
