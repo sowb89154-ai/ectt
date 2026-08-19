@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnnoncesRouteImport } from './routes/annonces'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ElectionsRouteImport } from './routes/elections'
 import { Route as FinancesRouteImport } from './routes/finances'
 import { Route as MembresRouteImport } from './routes/membres'
 
@@ -30,6 +31,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ElectionsRoute = ElectionsRouteImport.update({
+  id: '/elections',
+  path: '/elections',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FinancesRoute = FinancesRouteImport.update({
   id: '/finances',
   path: '/finances',
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/annonces': typeof AnnoncesRoute
   '/auth': typeof AuthRoute
+  '/elections': typeof ElectionsRoute
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/annonces': typeof AnnoncesRoute
   '/auth': typeof AuthRoute
+  '/elections': typeof ElectionsRoute
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRoute
 }
@@ -60,21 +68,31 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/annonces': typeof AnnoncesRoute
   '/auth': typeof AuthRoute
+  '/elections': typeof ElectionsRoute
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/annonces' | '/auth' | '/finances' | '/membres'
+  fullPaths:
+    '/' | '/annonces' | '/auth' | '/elections' | '/finances' | '/membres'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/annonces' | '/auth' | '/finances' | '/membres'
-  id: '__root__' | '/' | '/annonces' | '/auth' | '/finances' | '/membres'
+  to: '/' | '/annonces' | '/auth' | '/elections' | '/finances' | '/membres'
+  id:
+    | '__root__'
+    | '/'
+    | '/annonces'
+    | '/auth'
+    | '/elections'
+    | '/finances'
+    | '/membres'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnnoncesRoute: typeof AnnoncesRoute
   AuthRoute: typeof AuthRoute
+  ElectionsRoute: typeof ElectionsRoute
   FinancesRoute: typeof FinancesRoute
   MembresRoute: typeof MembresRoute
 }
@@ -102,6 +120,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/elections': {
+      id: '/elections'
+      path: '/elections'
+      fullPath: '/elections'
+      preLoaderRoute: typeof ElectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/finances': {
       id: '/finances'
       path: '/finances'
@@ -123,6 +148,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnnoncesRoute: AnnoncesRoute,
   AuthRoute: AuthRoute,
+  ElectionsRoute: ElectionsRoute,
   FinancesRoute: FinancesRoute,
   MembresRoute: MembresRoute,
 }
