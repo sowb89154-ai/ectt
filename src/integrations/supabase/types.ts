@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       announcements: {
         Row: {
+          archived: boolean
           content: string
           created_at: string
           id: string
@@ -23,6 +24,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          archived?: boolean
           content?: string
           created_at?: string
           id?: string
@@ -30,6 +32,7 @@ export type Database = {
           title: string
         }
         Update: {
+          archived?: boolean
           content?: string
           created_at?: string
           id?: string
@@ -45,6 +48,7 @@ export type Database = {
           id: string
           member_id: string
           session_date: string
+          session_id: string | null
           status: string
         }
         Insert: {
@@ -53,6 +57,7 @@ export type Database = {
           id?: string
           member_id: string
           session_date?: string
+          session_id?: string | null
           status?: string
         }
         Update: {
@@ -61,9 +66,18 @@ export type Database = {
           id?: string
           member_id?: string
           session_date?: string
+          session_id?: string | null
           status?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "attendance_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       audit_logs: {
         Row: {
@@ -88,6 +102,59 @@ export type Database = {
           target?: string
         }
         Relationships: []
+      }
+      board_members: {
+        Row: {
+          active: boolean
+          created_at: string
+          date_nomination: string
+          department_id: string | null
+          email: string
+          fonction: string
+          id: string
+          nom: string
+          photo_url: string | null
+          prenom: string
+          telephone: string
+          user_id: string | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          date_nomination?: string
+          department_id?: string | null
+          email?: string
+          fonction?: string
+          id?: string
+          nom?: string
+          photo_url?: string | null
+          prenom?: string
+          telephone?: string
+          user_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          date_nomination?: string
+          department_id?: string | null
+          email?: string
+          fonction?: string
+          id?: string
+          nom?: string
+          photo_url?: string | null
+          prenom?: string
+          telephone?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_members_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       candidates: {
         Row: {
@@ -118,6 +185,30 @@ export type Database = {
           },
         ]
       }
+      departments: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          nom: string
+          responsable_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          nom: string
+          responsable_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          nom?: string
+          responsable_id?: string | null
+        }
+        Relationships: []
+      }
       elections: {
         Row: {
           active: boolean
@@ -136,6 +227,100 @@ export type Database = {
           created_at?: string
           id?: string
           titre?: string
+        }
+        Relationships: []
+      }
+      message_reads: {
+        Row: {
+          created_at: string
+          id: string
+          message_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_reads_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          board_only: boolean
+          contenu: string
+          created_at: string
+          department_id: string | null
+          id: string
+          recipient_id: string | null
+          sender_id: string
+        }
+        Insert: {
+          board_only?: boolean
+          contenu: string
+          created_at?: string
+          department_id?: string | null
+          id?: string
+          recipient_id?: string | null
+          sender_id: string
+        }
+        Update: {
+          board_only?: boolean
+          contenu?: string
+          created_at?: string
+          department_id?: string | null
+          id?: string
+          recipient_id?: string | null
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          contenu: string
+          created_at: string
+          id: string
+          lu: boolean
+          titre: string
+          user_id: string
+        }
+        Insert: {
+          contenu?: string
+          created_at?: string
+          id?: string
+          lu?: boolean
+          titre: string
+          user_id: string
+        }
+        Update: {
+          contenu?: string
+          created_at?: string
+          id?: string
+          lu?: boolean
+          titre?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -171,36 +356,178 @@ export type Database = {
           active: boolean
           badge: string
           created_at: string
+          department_id: string | null
           email: string
+          fonction: string
           id: string
           nom: string
+          photo_url: string | null
           points: number
           pole: string
           prenom: string
+          telephone: string
         }
         Insert: {
           active?: boolean
           badge?: string
           created_at?: string
+          department_id?: string | null
           email?: string
+          fonction?: string
           id: string
           nom?: string
+          photo_url?: string | null
           points?: number
           pole?: string
           prenom?: string
+          telephone?: string
         }
         Update: {
           active?: boolean
           badge?: string
           created_at?: string
+          department_id?: string | null
           email?: string
+          fonction?: string
           id?: string
           nom?: string
+          photo_url?: string | null
           points?: number
           pole?: string
           prenom?: string
+          telephone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resources: {
+        Row: {
+          categorie: string
+          created_at: string
+          created_by: string | null
+          description: string
+          format: string
+          id: string
+          titre: string
+          url: string
+          validated: boolean
+        }
+        Insert: {
+          categorie?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          format?: string
+          id?: string
+          titre: string
+          url?: string
+          validated?: boolean
+        }
+        Update: {
+          categorie?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          format?: string
+          id?: string
+          titre?: string
+          url?: string
+          validated?: boolean
         }
         Relationships: []
+      }
+      sessions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string
+          id: string
+          lieu: string
+          session_date: string
+          titre: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          lieu?: string
+          session_date?: string
+          titre: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          lieu?: string
+          session_date?: string
+          titre?: string
+        }
+        Relationships: []
+      }
+      stories: {
+        Row: {
+          author_id: string
+          created_at: string
+          expires_at: string
+          id: string
+          media_url: string | null
+          texte: string
+        }
+        Insert: {
+          author_id: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          media_url?: string | null
+          texte?: string
+        }
+        Update: {
+          author_id?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          media_url?: string | null
+          texte?: string
+        }
+        Relationships: []
+      }
+      story_views: {
+        Row: {
+          created_at: string
+          id: string
+          story_id: string
+          viewer_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          story_id: string
+          viewer_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          story_id?: string
+          viewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "story_views_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: false
+            referencedRelation: "stories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       transactions: {
         Row: {
@@ -301,6 +628,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      in_department: {
+        Args: { _dept: string; _user_id: string }
+        Returns: boolean
+      }
+      is_board: { Args: { _user_id: string }; Returns: boolean }
+      is_president: { Args: { _user_id: string }; Returns: boolean }
+      user_department: { Args: { _user_id: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "bureau" | "membre" | "president"
