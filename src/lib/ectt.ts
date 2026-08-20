@@ -3,11 +3,20 @@ import { useQuery } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
+export const DIRECTION = "Direction & Stratégie";
+export const PEDAGOGIE = "Pédagogique";
+export const COMMUNICATION = "Communication & Relations";
+export const ADMINISTRATION = "Administration";
+
 export type Profile = {
   id: string;
   prenom: string;
   nom: string;
   email: string;
+  telephone: string;
+  photo_url: string | null;
+  fonction: string;
+  department_id: string | null;
   pole: string;
   points: number;
   badge: string;
@@ -50,6 +59,66 @@ export function useProfile(userId: string | null) {
   });
 }
 
+export function useDepartments() {
+  return useQuery({
+    queryKey: ["departments"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("departments")
+        .select("*")
+        .order("nom");
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useRoles(userId: string | null) {
+  return useQuery({
+    queryKey: ["roles", userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId!);
+      if (error) throw error;
+      return (data ?? []).map((r) => r.role as string);
+    },
+  });
+}
+
+/** RBAC : rôle + pôle + module */
+export function usePermissions() {
+  const { userId, loading } = useSession();
+  const { data: profile, isLoading: p1 } = useProfile(userId);
+  const { data: roles, isLoading: p2 } = useRoles(userId);
+  const { data: departments } = useDepartments();
+
+  const dept =
+    departments?.find((d) => d.id === profile?.department_id)?.nom ?? null;
+  const isPresident = !!roles?.some((r) => r === "president" || r === "admin");
+  const isBoard = isPresident || !!roles?.some((r) => r === "bureau");
+  const inDept = (name: string) => isPresident || dept === name;
+
+  return {
+    userId,
+    profile: profile ?? null,
+    dept,
+    roles: roles ?? [],
+    isPresident,
+    isBoard,
+    inDept,
+    canManageBoard: isPresident,
+    canFinance: inDept(ADMINISTRATION),
+    canViewFinance: inDept(ADMINISTRATION) || inDept(DIRECTION),
+    canAnnounce: inDept(COMMUNICATION) || inDept(DIRECTION),
+    canTeach: inDept(PEDAGOGIE),
+    canValidateResources: inDept(DIRECTION),
+    loading: loading || p1 || p2,
+  };
+}
+
 export function useIsAdmin(userId: string | null) {
   return useQuery({
     queryKey: ["is-admin", userId],
@@ -60,7 +129,9 @@ export function useIsAdmin(userId: string | null) {
         .select("role")
         .eq("user_id", userId!);
       if (error) throw error;
-      return (data ?? []).some((r) => r.role === "admin");
+      return (data ?? []).some(
+        (r) => r.role === "admin" || r.role === "president",
+      );
     },
   });
 }
@@ -77,6 +148,17 @@ export const formatDate = (iso: string) =>
 
 export const fullName = (p: { prenom?: string | null; nom?: string | null }) =>
   `${p.prenom ?? ""} ${p.nom ?? ""}`.trim() || "Membre";
+
+export const badgeFor = (points: number) =>
+  points >= 50
+    ? "Platinum"
+    : points >= 30
+      ? "Gold"
+      : points >= 15
+        ? "Silver"
+        : points >= 5
+          ? "Bronze"
+          : "Débutant";
 
 export async function logAudit(action: string, target: string, actorId: string) {
   await supabase.from("audit_logs").insert({ action, target, actor_id: actorId });
