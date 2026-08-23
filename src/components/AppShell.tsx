@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   LayoutDashboard,
@@ -8,32 +9,55 @@ import {
   Vote,
   ShieldCheck,
   LogOut,
+  BookOpen,
+  CalendarCheck,
+  MessagesSquare,
+  Crown,
+  Moon,
+  Sun,
 } from "lucide-react";
 import logo from "@/assets/ectt_logo.jpg.asset.json";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { usePermissions } from "@/lib/ectt";
 
-const nav = [
-  { to: "/", label: "Accueil", icon: LayoutDashboard },
-  { to: "/membres", label: "Membres", icon: Users },
-  { to: "/finances", label: "Trésorerie", icon: Wallet },
-  { to: "/annonces", label: "Annonces", icon: Megaphone },
-  { to: "/elections", label: "Élections", icon: Vote },
-] as const;
-
-export function AppShell({
-  children,
-  isAdmin,
-}: {
-  children: ReactNode;
-  isAdmin?: boolean;
-}) {
+export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
+  const perms = usePermissions();
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    const stored = localStorage.getItem("ectt-theme");
+    const isDark = stored === "dark";
+    setDark(isDark);
+    document.documentElement.classList.toggle("dark", isDark);
+  }, []);
+
+  const toggleTheme = () => {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem("ectt-theme", next ? "dark" : "light");
+  };
 
   const signOut = async () => {
     await supabase.auth.signOut();
     navigate({ to: "/auth" });
   };
+
+  const nav = [
+    { to: "/", label: "Accueil", icon: LayoutDashboard, show: true },
+    { to: "/membres", label: "Membres", icon: Users, show: true },
+    { to: "/seances", label: "Séances", icon: CalendarCheck, show: true },
+    { to: "/ressources", label: "Ressources", icon: BookOpen, show: true },
+    { to: "/annonces", label: "Annonces", icon: Megaphone, show: true },
+    { to: "/messagerie", label: "Messages", icon: MessagesSquare, show: true },
+    { to: "/elections", label: "Élections", icon: Vote, show: true },
+    { to: "/bureau", label: "Bureau", icon: Crown, show: perms.isBoard },
+    { to: "/finances", label: "Trésorerie", icon: Wallet, show: perms.canViewFinance },
+  ].filter((i) => i.show);
+
+  const mobileNav = nav.slice(0, 5);
 
   return (
     <div className="min-h-screen bg-background pb-24 md:pb-0">
@@ -52,7 +76,16 @@ export function AppShell({
               Let&apos;s move with the world
             </p>
           </div>
-          {isAdmin && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Changer de thème"
+            className="text-primary-foreground hover:bg-white/10"
+            onClick={toggleTheme}
+          >
+            {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
+          </Button>
+          {perms.isPresident && (
             <Button asChild variant="ghost" size="icon" className="text-primary-foreground hover:bg-white/10">
               <Link to="/admin" aria-label="Administration">
                 <ShieldCheck className="size-5" />
@@ -70,7 +103,7 @@ export function AppShell({
           </Button>
         </div>
 
-        <nav className="mx-auto hidden max-w-5xl gap-1 px-4 pb-2 md:flex">
+        <nav className="mx-auto hidden max-w-5xl flex-wrap gap-1 px-4 pb-2 md:flex">
           {nav.map((item) => (
             <Link
               key={item.to}
@@ -89,7 +122,7 @@ export function AppShell({
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur md:hidden">
         <div className="mx-auto flex max-w-5xl">
-          {nav.map((item) => (
+          {mobileNav.map((item) => (
             <Link
               key={item.to}
               to={item.to}
