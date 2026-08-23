@@ -17,6 +17,7 @@ import { Route as BureauRouteImport } from './routes/bureau'
 import { Route as ElectionsRouteImport } from './routes/elections'
 import { Route as FinancesRouteImport } from './routes/finances'
 import { Route as MembresRouteImport } from './routes/membres'
+import { Route as MessagerieRouteImport } from './routes/messagerie'
 import { Route as RessourcesRouteImport } from './routes/ressources'
 import { Route as SeancesRouteImport } from './routes/seances'
 
@@ -60,6 +61,11 @@ const MembresRoute = MembresRouteImport.update({
   path: '/membres',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MessagerieRoute = MessagerieRouteImport.update({
+  id: '/messagerie',
+  path: '/messagerie',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RessourcesRoute = RessourcesRouteImport.update({
   id: '/ressources',
   path: '/ressources',
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/elections': typeof ElectionsRoute
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRoute
+  '/messagerie': typeof MessagerieRoute
   '/ressources': typeof RessourcesRoute
   '/seances': typeof SeancesRoute
 }
@@ -92,6 +99,7 @@ export interface FileRoutesByTo {
   '/elections': typeof ElectionsRoute
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRoute
+  '/messagerie': typeof MessagerieRoute
   '/ressources': typeof RessourcesRoute
   '/seances': typeof SeancesRoute
 }
@@ -105,6 +113,7 @@ export interface FileRoutesById {
   '/elections': typeof ElectionsRoute
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRoute
+  '/messagerie': typeof MessagerieRoute
   '/ressources': typeof RessourcesRoute
   '/seances': typeof SeancesRoute
 }
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
     | '/elections'
     | '/finances'
     | '/membres'
+    | '/messagerie'
     | '/ressources'
     | '/seances'
   fileRoutesByTo: FileRoutesByTo
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/elections'
     | '/finances'
     | '/membres'
+    | '/messagerie'
     | '/ressources'
     | '/seances'
   id:
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/elections'
     | '/finances'
     | '/membres'
+    | '/messagerie'
     | '/ressources'
     | '/seances'
   fileRoutesById: FileRoutesById
@@ -156,6 +168,7 @@ export interface RootRouteChildren {
   ElectionsRoute: typeof ElectionsRoute
   FinancesRoute: typeof FinancesRoute
   MembresRoute: typeof MembresRoute
+  MessagerieRoute: typeof MessagerieRoute
   RessourcesRoute: typeof RessourcesRoute
   SeancesRoute: typeof SeancesRoute
 }
@@ -218,6 +231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MembresRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/messagerie': {
+      id: '/messagerie'
+      path: '/messagerie'
+      fullPath: '/messagerie'
+      preLoaderRoute: typeof MessagerieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ressources': {
       id: '/ressources'
       path: '/ressources'
@@ -244,6 +264,7 @@ const rootRouteChildren: RootRouteChildren = {
   ElectionsRoute: ElectionsRoute,
   FinancesRoute: FinancesRoute,
   MembresRoute: MembresRoute,
+  MessagerieRoute: MessagerieRoute,
   RessourcesRoute: RessourcesRoute,
   SeancesRoute: SeancesRoute,
 }
