@@ -3,7 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Award, CalendarCheck, Coins, Trophy, Users } from "lucide-react";
 import { RequireAuth } from "@/components/RequireAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { fcfa, formatDate, fullName, useProfile, useSession } from "@/lib/ectt";
+import {
+  fcfa,
+  formatDate,
+  fullName,
+  useProfile,
+  usePermissions,
+  useSession,
+} from "@/lib/ectt";
 
 export const Route = createFileRoute("/")({
   head: () => ({
