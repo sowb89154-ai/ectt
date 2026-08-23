@@ -13,9 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AnnoncesRouteImport } from './routes/annonces'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BureauRouteImport } from './routes/bureau'
 import { Route as ElectionsRouteImport } from './routes/elections'
 import { Route as FinancesRouteImport } from './routes/finances'
 import { Route as MembresRouteImport } from './routes/membres'
+import { Route as MessagerieRouteImport } from './routes/messagerie'
+import { Route as RessourcesRouteImport } from './routes/ressources'
+import { Route as SeancesRouteImport } from './routes/seances'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,6 +41,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BureauRoute = BureauRouteImport.update({
+  id: '/bureau',
+  path: '/bureau',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ElectionsRoute = ElectionsRouteImport.update({
   id: '/elections',
   path: '/elections',
@@ -52,24 +61,47 @@ const MembresRoute = MembresRouteImport.update({
   path: '/membres',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MessagerieRoute = MessagerieRouteImport.update({
+  id: '/messagerie',
+  path: '/messagerie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RessourcesRoute = RessourcesRouteImport.update({
+  id: '/ressources',
+  path: '/ressources',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeancesRoute = SeancesRouteImport.update({
+  id: '/seances',
+  path: '/seances',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/annonces': typeof AnnoncesRoute
   '/auth': typeof AuthRoute
+  '/bureau': typeof BureauRoute
   '/elections': typeof ElectionsRoute
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRoute
+  '/messagerie': typeof MessagerieRoute
+  '/ressources': typeof RessourcesRoute
+  '/seances': typeof SeancesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/annonces': typeof AnnoncesRoute
   '/auth': typeof AuthRoute
+  '/bureau': typeof BureauRoute
   '/elections': typeof ElectionsRoute
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRoute
+  '/messagerie': typeof MessagerieRoute
+  '/ressources': typeof RessourcesRoute
+  '/seances': typeof SeancesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,9 +109,13 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/annonces': typeof AnnoncesRoute
   '/auth': typeof AuthRoute
+  '/bureau': typeof BureauRoute
   '/elections': typeof ElectionsRoute
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRoute
+  '/messagerie': typeof MessagerieRoute
+  '/ressources': typeof RessourcesRoute
+  '/seances': typeof SeancesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -88,27 +124,39 @@ export interface FileRouteTypes {
     | '/admin'
     | '/annonces'
     | '/auth'
+    | '/bureau'
     | '/elections'
     | '/finances'
     | '/membres'
+    | '/messagerie'
+    | '/ressources'
+    | '/seances'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
     | '/annonces'
     | '/auth'
+    | '/bureau'
     | '/elections'
     | '/finances'
     | '/membres'
+    | '/messagerie'
+    | '/ressources'
+    | '/seances'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/annonces'
     | '/auth'
+    | '/bureau'
     | '/elections'
     | '/finances'
     | '/membres'
+    | '/messagerie'
+    | '/ressources'
+    | '/seances'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -116,9 +164,13 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AnnoncesRoute: typeof AnnoncesRoute
   AuthRoute: typeof AuthRoute
+  BureauRoute: typeof BureauRoute
   ElectionsRoute: typeof ElectionsRoute
   FinancesRoute: typeof FinancesRoute
   MembresRoute: typeof MembresRoute
+  MessagerieRoute: typeof MessagerieRoute
+  RessourcesRoute: typeof RessourcesRoute
+  SeancesRoute: typeof SeancesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -151,6 +203,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bureau': {
+      id: '/bureau'
+      path: '/bureau'
+      fullPath: '/bureau'
+      preLoaderRoute: typeof BureauRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/elections': {
       id: '/elections'
       path: '/elections'
@@ -172,6 +231,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MembresRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/messagerie': {
+      id: '/messagerie'
+      path: '/messagerie'
+      fullPath: '/messagerie'
+      preLoaderRoute: typeof MessagerieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ressources': {
+      id: '/ressources'
+      path: '/ressources'
+      fullPath: '/ressources'
+      preLoaderRoute: typeof RessourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/seances': {
+      id: '/seances'
+      path: '/seances'
+      fullPath: '/seances'
+      preLoaderRoute: typeof SeancesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -180,9 +260,13 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AnnoncesRoute: AnnoncesRoute,
   AuthRoute: AuthRoute,
+  BureauRoute: BureauRoute,
   ElectionsRoute: ElectionsRoute,
   FinancesRoute: FinancesRoute,
   MembresRoute: MembresRoute,
+  MessagerieRoute: MessagerieRoute,
+  RessourcesRoute: RessourcesRoute,
+  SeancesRoute: SeancesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

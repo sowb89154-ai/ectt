@@ -2,12 +2,11 @@ import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
-import { useIsAdmin, useSession } from "@/lib/ectt";
+import { useSession } from "@/lib/ectt";
 
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { session, loading, userId } = useSession();
+  const { session, loading } = useSession();
   const navigate = useNavigate();
-  const { data: isAdmin } = useIsAdmin(userId);
 
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/auth" });
@@ -21,5 +20,17 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     );
   }
 
-  return <AppShell isAdmin={!!isAdmin}>{children}</AppShell>;
+  return <AppShell>{children}</AppShell>;
+}
+
+export function AccessDenied({ message }: { message?: string }) {
+  return (
+    <div className="surface-card p-6 text-center">
+      <h1 className="text-lg font-semibold">Accès restreint</h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {message ??
+          "Ce module est réservé aux pôles habilités du bureau ECTT."}
+      </p>
+    </div>
+  );
 }

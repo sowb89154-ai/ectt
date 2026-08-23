@@ -3,7 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Award, CalendarCheck, Coins, Trophy, Users } from "lucide-react";
 import { RequireAuth } from "@/components/RequireAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { fcfa, formatDate, fullName, useProfile, useSession } from "@/lib/ectt";
+import {
+  fcfa,
+  formatDate,
+  fullName,
+  useProfile,
+  usePermissions,
+  useSession,
+} from "@/lib/ectt";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,6 +38,7 @@ export const Route = createFileRoute("/")({
 function Dashboard() {
   const { userId } = useSession();
   const { data: profile } = useProfile(userId);
+  const perms = usePermissions();
 
   const { data: stats } = useQuery({
     queryKey: ["dashboard-stats", userId],
@@ -71,15 +79,17 @@ function Dashboard() {
           <span className="rounded-full bg-white/15 px-3 py-1">
             {profile?.points ?? 0} points
           </span>
-          <span className="rounded-full bg-white/15 px-3 py-1">
-            Pôle {profile?.pole ?? "Membre"}
+        <span className="rounded-full bg-white/15 px-3 py-1">
+            {perms.dept ? `Pôle ${perms.dept}` : profile?.fonction || "Membre"}
           </span>
         </div>
       </section>
 
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard icon={Users} label="Membres actifs" value={String(stats?.members ?? 0)} />
-        <StatCard icon={Coins} label="Solde caisse" value={fcfa(stats?.solde ?? 0)} />
+        {perms.canViewFinance && (
+          <StatCard icon={Coins} label="Solde caisse" value={fcfa(stats?.solde ?? 0)} />
+        )}
         <StatCard icon={CalendarCheck} label="Mes présences" value={String(stats?.presences ?? 0)} />
         <StatCard icon={Award} label="Mon badge" value={profile?.badge ?? "Bronze"} />
       </section>
