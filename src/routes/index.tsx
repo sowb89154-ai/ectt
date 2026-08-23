@@ -79,8 +79,8 @@ function Dashboard() {
           <span className="rounded-full bg-white/15 px-3 py-1">
             {profile?.points ?? 0} points
           </span>
-          <span className="rounded-full bg-white/15 px-3 py-1">
-            Pôle {profile?.pole ?? "Membre"}
+        <span className="rounded-full bg-white/15 px-3 py-1">
+            {perms.dept ? `Pôle ${perms.dept}` : profile?.fonction || "Membre"}
           </span>
         </div>
       </section>
