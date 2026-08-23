@@ -38,6 +38,7 @@ export const Route = createFileRoute("/")({
 function Dashboard() {
   const { userId } = useSession();
   const { data: profile } = useProfile(userId);
+  const perms = usePermissions();
 
   const { data: stats } = useQuery({
     queryKey: ["dashboard-stats", userId],
