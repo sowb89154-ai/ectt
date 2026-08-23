@@ -87,7 +87,9 @@ function Dashboard() {
 
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard icon={Users} label="Membres actifs" value={String(stats?.members ?? 0)} />
-        <StatCard icon={Coins} label="Solde caisse" value={fcfa(stats?.solde ?? 0)} />
+        {perms.canViewFinance && (
+          <StatCard icon={Coins} label="Solde caisse" value={fcfa(stats?.solde ?? 0)} />
+        )}
         <StatCard icon={CalendarCheck} label="Mes présences" value={String(stats?.presences ?? 0)} />
         <StatCard icon={Award} label="Mon badge" value={profile?.badge ?? "Bronze"} />
       </section>
