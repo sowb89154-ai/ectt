@@ -1,0 +1,13 @@
+{
+  "name": "ECTT Club Connect",
+  "short_name": "ECTT",
+  "description": "Plateforme officielle du English Club Thierry Togola",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1f17",
+  "theme_color": "#1E5A3A",
+  "lang": "fr",
+  "icons": [
+    { "src": "/favicon.ico", "sizes": "48x48", "type": "image/x-icon" }
+  ]
+}
