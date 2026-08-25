@@ -18,6 +18,7 @@ import { Route as ElectionsRouteImport } from './routes/elections'
 import { Route as FinancesRouteImport } from './routes/finances'
 import { Route as MembresRouteImport } from './routes/membres'
 import { Route as MessagerieRouteImport } from './routes/messagerie'
+import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as RessourcesRouteImport } from './routes/ressources'
 import { Route as SeancesRouteImport } from './routes/seances'
 import { Route as StoriesRouteImport } from './routes/stories'
@@ -67,6 +68,11 @@ const MessagerieRoute = MessagerieRouteImport.update({
   path: '/messagerie',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfilRoute = ProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RessourcesRoute = RessourcesRouteImport.update({
   id: '/ressources',
   path: '/ressources',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRoute
   '/messagerie': typeof MessagerieRoute
+  '/profil': typeof ProfilRoute
   '/ressources': typeof RessourcesRoute
   '/seances': typeof SeancesRoute
   '/stories': typeof StoriesRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByTo {
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRoute
   '/messagerie': typeof MessagerieRoute
+  '/profil': typeof ProfilRoute
   '/ressources': typeof RessourcesRoute
   '/seances': typeof SeancesRoute
   '/stories': typeof StoriesRoute
@@ -122,6 +130,7 @@ export interface FileRoutesById {
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRoute
   '/messagerie': typeof MessagerieRoute
+  '/profil': typeof ProfilRoute
   '/ressources': typeof RessourcesRoute
   '/seances': typeof SeancesRoute
   '/stories': typeof StoriesRoute
@@ -138,6 +147,7 @@ export interface FileRouteTypes {
     | '/finances'
     | '/membres'
     | '/messagerie'
+    | '/profil'
     | '/ressources'
     | '/seances'
     | '/stories'
@@ -152,6 +162,7 @@ export interface FileRouteTypes {
     | '/finances'
     | '/membres'
     | '/messagerie'
+    | '/profil'
     | '/ressources'
     | '/seances'
     | '/stories'
@@ -166,6 +177,7 @@ export interface FileRouteTypes {
     | '/finances'
     | '/membres'
     | '/messagerie'
+    | '/profil'
     | '/ressources'
     | '/seances'
     | '/stories'
@@ -181,6 +193,7 @@ export interface RootRouteChildren {
   FinancesRoute: typeof FinancesRoute
   MembresRoute: typeof MembresRoute
   MessagerieRoute: typeof MessagerieRoute
+  ProfilRoute: typeof ProfilRoute
   RessourcesRoute: typeof RessourcesRoute
   SeancesRoute: typeof SeancesRoute
   StoriesRoute: typeof StoriesRoute
@@ -251,6 +264,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MessagerieRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profil': {
+      id: '/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof ProfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ressources': {
       id: '/ressources'
       path: '/ressources'
@@ -285,6 +305,7 @@ const rootRouteChildren: RootRouteChildren = {
   FinancesRoute: FinancesRoute,
   MembresRoute: MembresRoute,
   MessagerieRoute: MessagerieRoute,
+  ProfilRoute: ProfilRoute,
   RessourcesRoute: RessourcesRoute,
   SeancesRoute: SeancesRoute,
   StoriesRoute: StoriesRoute,
