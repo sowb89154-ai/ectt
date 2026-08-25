@@ -20,6 +20,7 @@ import { Route as MembresRouteImport } from './routes/membres'
 import { Route as MessagerieRouteImport } from './routes/messagerie'
 import { Route as RessourcesRouteImport } from './routes/ressources'
 import { Route as SeancesRouteImport } from './routes/seances'
+import { Route as StoriesRouteImport } from './routes/stories'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -76,6 +77,11 @@ const SeancesRoute = SeancesRouteImport.update({
   path: '/seances',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StoriesRoute = StoriesRouteImport.update({
+  id: '/stories',
+  path: '/stories',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/messagerie': typeof MessagerieRoute
   '/ressources': typeof RessourcesRoute
   '/seances': typeof SeancesRoute
+  '/stories': typeof StoriesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/messagerie': typeof MessagerieRoute
   '/ressources': typeof RessourcesRoute
   '/seances': typeof SeancesRoute
+  '/stories': typeof StoriesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/messagerie': typeof MessagerieRoute
   '/ressources': typeof RessourcesRoute
   '/seances': typeof SeancesRoute
+  '/stories': typeof StoriesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -131,6 +140,7 @@ export interface FileRouteTypes {
     | '/messagerie'
     | '/ressources'
     | '/seances'
+    | '/stories'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -144,6 +154,7 @@ export interface FileRouteTypes {
     | '/messagerie'
     | '/ressources'
     | '/seances'
+    | '/stories'
   id:
     | '__root__'
     | '/'
@@ -157,6 +168,7 @@ export interface FileRouteTypes {
     | '/messagerie'
     | '/ressources'
     | '/seances'
+    | '/stories'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -171,6 +183,7 @@ export interface RootRouteChildren {
   MessagerieRoute: typeof MessagerieRoute
   RessourcesRoute: typeof RessourcesRoute
   SeancesRoute: typeof SeancesRoute
+  StoriesRoute: typeof StoriesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -252,6 +265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SeancesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stories': {
+      id: '/stories'
+      path: '/stories'
+      fullPath: '/stories'
+      preLoaderRoute: typeof StoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -267,6 +287,7 @@ const rootRouteChildren: RootRouteChildren = {
   MessagerieRoute: MessagerieRoute,
   RessourcesRoute: RessourcesRoute,
   SeancesRoute: SeancesRoute,
+  StoriesRoute: StoriesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
