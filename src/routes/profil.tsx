@@ -48,9 +48,28 @@ function Profil() {
     if (profile) {
       setPrenom(profile.prenom);
       setNom(profile.nom);
-      setTelephone(profile.telephone ?? "");
     }
   }, [profile]);
+
+  const { data: contact } = useQuery({
+    queryKey: ["my-contact", perms.userId],
+    enabled: !!perms.userId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profile_contacts")
+        .select("telephone")
+        .eq("user_id", perms.userId!)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  useEffect(() => {
+    if (contact) {
+      setTelephone(contact.telephone ?? "");
+    }
+  }, [contact]);
 
   const save = useMutation({
     mutationFn: async () => {
@@ -59,14 +78,21 @@ function Profil() {
         .update({
           prenom: prenom.trim(),
           nom: nom.trim(),
-          telephone: telephone.trim(),
         })
         .eq("id", perms.userId!);
       if (error) throw error;
+      const { error: cErr } = await supabase
+        .from("profile_contacts")
+        .upsert(
+          { user_id: perms.userId!, telephone: telephone.trim() },
+          { onConflict: "user_id" },
+        );
+      if (cErr) throw cErr;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["profile"] });
       qc.invalidateQueries({ queryKey: ["members"] });
+      qc.invalidateQueries({ queryKey: ["my-contact"] });
       toast.success("Profil mis à jour");
     },
     onError: (e: Error) => toast.error(e.message),
