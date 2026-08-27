@@ -15,8 +15,10 @@ import {
   Crown,
   Moon,
   Sun,
+  Sparkles,
+  UserRound,
 } from "lucide-react";
-import logo from "@/assets/ectt_logo.jpg.asset.json";
+import logo from "@/assets/ectt_logo.png.asset.json";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { usePermissions } from "@/lib/ectt";
@@ -47,6 +49,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const nav = [
     { to: "/", label: "Accueil", icon: LayoutDashboard, show: true },
+    { to: "/stories", label: "Stories", icon: Sparkles, show: true },
     { to: "/membres", label: "Membres", icon: Users, show: true },
     { to: "/seances", label: "Séances", icon: CalendarCheck, show: true },
     { to: "/ressources", label: "Ressources", icon: BookOpen, show: true },
@@ -84,6 +87,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             onClick={toggleTheme}
           >
             {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
+          </Button>
+          <Button asChild variant="ghost" size="icon" className="text-primary-foreground hover:bg-white/10">
+            <Link to="/profil" aria-label="Mon profil">
+              <UserRound className="size-5" />
+            </Link>
           </Button>
           {perms.isPresident && (
             <Button asChild variant="ghost" size="icon" className="text-primary-foreground hover:bg-white/10">

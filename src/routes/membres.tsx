@@ -6,6 +6,7 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { fullName, type Profile } from "@/lib/ectt";
+import { MemberAvatar } from "@/components/MemberAvatar";
 
 export const Route = createFileRoute("/membres")({
   head: () => ({
@@ -64,9 +65,7 @@ function Membres() {
       <ul className="space-y-2">
         {filtered.map((m) => (
           <li key={m.id} className="surface-card flex items-center gap-3 p-3">
-            <span className="flex size-10 items-center justify-center rounded-full bg-accent font-semibold text-accent-foreground">
-              {(m.prenom[0] ?? "M").toUpperCase()}
-            </span>
+            <MemberAvatar photoUrl={m.photo_url} name={fullName(m)} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{fullName(m)}</p>
               <p className="truncate text-xs text-muted-foreground">
