@@ -88,6 +88,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
           </Button>
+          <Button asChild variant="ghost" size="icon" className="text-primary-foreground hover:bg-white/10">
+            <Link to="/profil" aria-label="Mon profil">
+              <UserRound className="size-5" />
+            </Link>
+          </Button>
           {perms.isPresident && (
             <Button asChild variant="ghost" size="icon" className="text-primary-foreground hover:bg-white/10">
               <Link to="/admin" aria-label="Administration">
