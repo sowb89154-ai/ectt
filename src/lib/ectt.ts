@@ -12,8 +12,6 @@ export type Profile = {
   id: string;
   prenom: string;
   nom: string;
-  email: string;
-  telephone: string;
   photo_url: string | null;
   fonction: string;
   department_id: string | null;

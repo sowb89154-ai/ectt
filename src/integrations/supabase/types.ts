@@ -351,13 +351,33 @@ export type Database = {
         }
         Relationships: []
       }
+      profile_contacts: {
+        Row: {
+          email: string
+          telephone: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          email?: string
+          telephone?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          email?: string
+          telephone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           active: boolean
           badge: string
           created_at: string
           department_id: string | null
-          email: string
           fonction: string
           id: string
           nom: string
@@ -365,14 +385,12 @@ export type Database = {
           points: number
           pole: string
           prenom: string
-          telephone: string
         }
         Insert: {
           active?: boolean
           badge?: string
           created_at?: string
           department_id?: string | null
-          email?: string
           fonction?: string
           id: string
           nom?: string
@@ -380,14 +398,12 @@ export type Database = {
           points?: number
           pole?: string
           prenom?: string
-          telephone?: string
         }
         Update: {
           active?: boolean
           badge?: string
           created_at?: string
           department_id?: string | null
-          email?: string
           fonction?: string
           id?: string
           nom?: string
@@ -395,7 +411,6 @@ export type Database = {
           points?: number
           pole?: string
           prenom?: string
-          telephone?: string
         }
         Relationships: [
           {
@@ -653,20 +668,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
-      in_department: {
-        Args: { _dept: string; _user_id: string }
-        Returns: boolean
-      }
-      is_board: { Args: { _user_id: string }; Returns: boolean }
-      is_president: { Args: { _user_id: string }; Returns: boolean }
-      user_department: { Args: { _user_id: string }; Returns: string }
+      [_ in never]: never
     }
     Enums: {
       app_role: "admin" | "bureau" | "membre" | "president"
