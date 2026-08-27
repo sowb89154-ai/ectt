@@ -192,7 +192,7 @@ function StoryCard({
   userId,
 }: {
   story: Story;
-  author?: Profile;
+  author?: Profile | undefined;
   members: Profile[];
   canDelete: boolean;
   onDelete: () => void;

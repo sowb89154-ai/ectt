@@ -6,9 +6,9 @@ export function MemberAvatar({
   name,
   className,
 }: {
-  photoUrl?: string | null;
-  name?: string | null;
-  className?: string;
+  photoUrl?: string | null | undefined;
+  name?: string | null | undefined;
+  className?: string | undefined;
 }) {
   const { data: url } = useSignedUrl("avatars", photoUrl);
   const initial = (name ?? "M").trim().charAt(0).toUpperCase() || "M";
