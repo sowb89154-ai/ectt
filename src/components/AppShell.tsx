@@ -15,6 +15,8 @@ import {
   Crown,
   Moon,
   Sun,
+  Sparkles,
+  UserRound,
 } from "lucide-react";
 import logo from "@/assets/ectt_logo.png.asset.json";
 import { supabase } from "@/integrations/supabase/client";
