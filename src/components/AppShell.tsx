@@ -47,6 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const nav = [
     { to: "/", label: "Accueil", icon: LayoutDashboard, show: true },
+    { to: "/stories", label: "Stories", icon: Sparkles, show: true },
     { to: "/membres", label: "Membres", icon: Users, show: true },
     { to: "/seances", label: "Séances", icon: CalendarCheck, show: true },
     { to: "/ressources", label: "Ressources", icon: BookOpen, show: true },
