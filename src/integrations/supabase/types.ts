@@ -650,23 +650,59 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      member_directory: {
+        Row: {
+          active: boolean | null
+          badge: string | null
+          created_at: string | null
+          department_id: string | null
+          fonction: string | null
+          id: string | null
+          nom: string | null
+          photo_url: string | null
+          points: number | null
+          pole: string | null
+          prenom: string | null
+        }
+        Insert: {
+          active?: boolean | null
+          badge?: string | null
+          created_at?: string | null
+          department_id?: string | null
+          fonction?: string | null
+          id?: string | null
+          nom?: string | null
+          photo_url?: string | null
+          points?: number | null
+          pole?: string | null
+          prenom?: string | null
+        }
+        Update: {
+          active?: boolean | null
+          badge?: string | null
+          created_at?: string | null
+          department_id?: string | null
+          fonction?: string | null
+          id?: string | null
+          nom?: string | null
+          photo_url?: string | null
+          points?: number | null
+          pole?: string | null
+          prenom?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
-      in_department: {
-        Args: { _dept: string; _user_id: string }
-        Returns: boolean
-      }
-      is_board: { Args: { _user_id: string }; Returns: boolean }
-      is_president: { Args: { _user_id: string }; Returns: boolean }
-      user_department: { Args: { _user_id: string }; Returns: string }
+      [_ in never]: never
     }
     Enums: {
       app_role: "admin" | "bureau" | "membre" | "president"
