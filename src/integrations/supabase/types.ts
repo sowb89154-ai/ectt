@@ -351,13 +351,33 @@ export type Database = {
         }
         Relationships: []
       }
+      profile_contacts: {
+        Row: {
+          email: string
+          telephone: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          email?: string
+          telephone?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          email?: string
+          telephone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           active: boolean
           badge: string
           created_at: string
           department_id: string | null
-          email: string
           fonction: string
           id: string
           nom: string
@@ -365,14 +385,12 @@ export type Database = {
           points: number
           pole: string
           prenom: string
-          telephone: string
         }
         Insert: {
           active?: boolean
           badge?: string
           created_at?: string
           department_id?: string | null
-          email?: string
           fonction?: string
           id: string
           nom?: string
@@ -380,14 +398,12 @@ export type Database = {
           points?: number
           pole?: string
           prenom?: string
-          telephone?: string
         }
         Update: {
           active?: boolean
           badge?: string
           created_at?: string
           department_id?: string | null
-          email?: string
           fonction?: string
           id?: string
           nom?: string
@@ -395,7 +411,6 @@ export type Database = {
           points?: number
           pole?: string
           prenom?: string
-          telephone?: string
         }
         Relationships: [
           {
@@ -650,56 +665,7 @@ export type Database = {
       }
     }
     Views: {
-      member_directory: {
-        Row: {
-          active: boolean | null
-          badge: string | null
-          created_at: string | null
-          department_id: string | null
-          fonction: string | null
-          id: string | null
-          nom: string | null
-          photo_url: string | null
-          points: number | null
-          pole: string | null
-          prenom: string | null
-        }
-        Insert: {
-          active?: boolean | null
-          badge?: string | null
-          created_at?: string | null
-          department_id?: string | null
-          fonction?: string | null
-          id?: string | null
-          nom?: string | null
-          photo_url?: string | null
-          points?: number | null
-          pole?: string | null
-          prenom?: string | null
-        }
-        Update: {
-          active?: boolean | null
-          badge?: string | null
-          created_at?: string | null
-          department_id?: string | null
-          fonction?: string | null
-          id?: string | null
-          nom?: string | null
-          photo_url?: string | null
-          points?: number | null
-          pole?: string | null
-          prenom?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "profiles_department_id_fkey"
-            columns: ["department_id"]
-            isOneToOne: false
-            referencedRelation: "departments"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
+      [_ in never]: never
     }
     Functions: {
       [_ in never]: never
