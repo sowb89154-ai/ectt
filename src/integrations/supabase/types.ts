@@ -85,6 +85,9 @@ export type Database = {
           actor_id: string | null
           created_at: string
           id: string
+          module: string
+          new_value: string | null
+          old_value: string | null
           target: string
         }
         Insert: {
@@ -92,6 +95,9 @@ export type Database = {
           actor_id?: string | null
           created_at?: string
           id?: string
+          module?: string
+          new_value?: string | null
+          old_value?: string | null
           target?: string
         }
         Update: {
@@ -99,6 +105,9 @@ export type Database = {
           actor_id?: string | null
           created_at?: string
           id?: string
+          module?: string
+          new_value?: string | null
+          old_value?: string | null
           target?: string
         }
         Relationships: []
@@ -187,6 +196,7 @@ export type Database = {
       }
       departments: {
         Row: {
+          active: boolean
           created_at: string
           description: string
           id: string
@@ -194,6 +204,7 @@ export type Database = {
           responsable_id: string | null
         }
         Insert: {
+          active?: boolean
           created_at?: string
           description?: string
           id?: string
@@ -201,6 +212,7 @@ export type Database = {
           responsable_id?: string | null
         }
         Update: {
+          active?: boolean
           created_at?: string
           description?: string
           id?: string
