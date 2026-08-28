@@ -108,11 +108,16 @@ export function usePermissions() {
     isBoard,
     inDept,
     canManageBoard: isPresident,
+    canManagePoles: isPresident,
     canFinance: inDept(ADMINISTRATION),
     canViewFinance: inDept(ADMINISTRATION) || inDept(DIRECTION),
+    canSuperviseFinance: inDept(DIRECTION),
     canAnnounce: inDept(COMMUNICATION) || inDept(DIRECTION),
     canTeach: inDept(PEDAGOGIE),
+    canManagePoints: inDept(PEDAGOGIE) || inDept(DIRECTION),
+    canManageResources: inDept(PEDAGOGIE),
     canValidateResources: inDept(DIRECTION),
+    canAudit: isPresident,
     loading: loading || p1 || p2,
   };
 }
