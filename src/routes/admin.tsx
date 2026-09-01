@@ -154,7 +154,9 @@ function Admin() {
           Enregistrer
         </Button>
       </section>
+      )}
 
+      {perms.canManagePoints && (
       <section className="surface-card space-y-3 p-4">
         <h2 className="text-base font-semibold">Marquer une présence</h2>
         <MemberSelect value={attMember} onChange={setAttMember} members={members} />
