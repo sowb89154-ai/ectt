@@ -105,12 +105,12 @@ function Admin() {
   });
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Vérification des droits…</p>;
-  if (!isAdmin)
+  if (!canOpen)
     return (
       <div className="surface-card p-6">
         <h1 className="text-xl font-bold">Accès réservé</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Seuls les administrateurs du club peuvent ouvrir le centre d'administration.
+          Ce centre est réservé au bureau et aux pôles habilités du club.
         </p>
       </div>
     );
@@ -119,6 +119,7 @@ function Admin() {
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">Centre d&apos;administration</h1>
 
+      {perms.canManagePoints && (
       <section className="surface-card space-y-3 p-4">
         <h2 className="text-base font-semibold">Attribuer des points</h2>
         <MemberSelect value={pointMember} onChange={setPointMember} members={members} />
