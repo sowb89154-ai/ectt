@@ -277,7 +277,9 @@ function Admin() {
           Publier
         </Button>
       </section>
+      )}
 
+      {perms.isBoard && (
       <section className="surface-card space-y-3 p-4">
         <h2 className="text-base font-semibold">Créer une élection</h2>
         <div className="space-y-1.5">
@@ -302,7 +304,10 @@ function Admin() {
                 .from("candidates")
                 .insert({ election_id: data.id, nom: elecCand.trim() });
               if (cErr) throw cErr;
-              await logAudit("Élection créée", elecTitle.trim(), userId!);
+              await logAudit("Élection créée", elecTitle.trim(), userId!, {
+                module: "Élections",
+                newValue: elecTitle.trim(),
+              });
               setElecTitle("");
               setElecCand("");
               qc.invalidateQueries();
@@ -313,21 +318,34 @@ function Admin() {
           Créer
         </Button>
       </section>
+      )}
 
+      {perms.canAudit && (
       <section className="surface-card p-4">
         <h2 className="text-base font-semibold">Journal d&apos;audit</h2>
         <ul className="mt-3 space-y-2">
           {audit.map((a) => (
             <li key={a.id} className="rounded-xl bg-muted px-3 py-2 text-sm">
-              <p className="font-medium">{a.action}</p>
+              <p className="font-medium">
+                {a.action}
+                <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+                  {a.module}
+                </span>
+              </p>
               <p className="text-xs text-muted-foreground">
                 {a.target} · {formatDate(a.created_at)}
               </p>
+              {(a.old_value || a.new_value) && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {a.old_value ?? "—"} → {a.new_value ?? "—"}
+                </p>
+              )}
             </li>
           ))}
           {!audit.length && <p className="text-sm text-muted-foreground">Aucune action enregistrée.</p>}
         </ul>
       </section>
+      )}
     </div>
   );
 }
