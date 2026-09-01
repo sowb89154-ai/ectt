@@ -19,7 +19,7 @@ import {
   formatDate,
   fullName,
   logAudit,
-  useIsAdmin,
+  usePermissions,
   useSession,
   type Profile,
 } from "@/lib/ectt";
