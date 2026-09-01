@@ -51,7 +51,14 @@ const CATEGORIES = ["Cotisation", "Session", "Impression", "M.E.C.C", "Événeme
 
 function Admin() {
   const { userId } = useSession();
-  const { data: isAdmin, isLoading } = useIsAdmin(userId);
+  const perms = usePermissions();
+  const isLoading = perms.loading;
+  const canOpen =
+    perms.isBoard ||
+    perms.canManagePoints ||
+    perms.canFinance ||
+    perms.canAnnounce ||
+    perms.isPresident;
   const qc = useQueryClient();
 
   const { data: members = [] } = useQuery({
@@ -65,7 +72,7 @@ function Admin() {
 
   const { data: audit = [] } = useQuery({
     queryKey: ["audit"],
-    enabled: !!isAdmin,
+    enabled: perms.canAudit,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("audit_logs")
