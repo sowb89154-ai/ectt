@@ -188,6 +188,117 @@ function Bureau() {
           </Button>
         </section>
       )}
+
+      {perms.canManagePoles && <PolesManager />}
     </div>
+  );
+}
+
+function PolesManager() {
+  const qc = useQueryClient();
+  const perms = usePermissions();
+  const [nom, setNom] = useState("");
+  const [description, setDescription] = useState("");
+
+  const { data: poles = [] } = useQuery({
+    queryKey: ["all-departments"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("departments").select("*").order("nom");
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const create = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase
+        .from("departments")
+        .insert({ nom: nom.trim(), description: description.trim() });
+      if (error) throw error;
+      if (perms.userId)
+        await logAudit("Création de pôle", nom.trim(), perms.userId, {
+          module: "Pôles",
+          newValue: nom.trim(),
+        });
+    },
+    onSuccess: () => {
+      toast.success("Pôle créé");
+      setNom("");
+      setDescription("");
+      qc.invalidateQueries({ queryKey: ["all-departments"] });
+      qc.invalidateQueries({ queryKey: ["departments"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const toggle = useMutation({
+    mutationFn: async (p: { id: string; nom: string; active: boolean }) => {
+      const { error } = await supabase
+        .from("departments")
+        .update({ active: !p.active })
+        .eq("id", p.id);
+      if (error) throw error;
+      if (perms.userId)
+        await logAudit("Statut de pôle modifié", p.nom, perms.userId, {
+          module: "Pôles",
+          oldValue: p.active ? "Actif" : "Inactif",
+          newValue: p.active ? "Inactif" : "Actif",
+        });
+    },
+    onSuccess: () => {
+      toast.success("Pôle mis à jour");
+      qc.invalidateQueries({ queryKey: ["all-departments"] });
+      qc.invalidateQueries({ queryKey: ["departments"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <section className="surface-card space-y-3 p-5">
+      <h2 className="flex items-center gap-2 text-lg font-semibold">
+        <Layers className="size-5 text-primary" /> Pôles du club
+      </h2>
+
+      <ul className="space-y-2">
+        {poles.map((p) => (
+          <li
+            key={p.id}
+            className="flex items-center gap-3 rounded-xl border border-border px-3 py-2"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">{p.nom}</p>
+              <p className="truncate text-xs text-muted-foreground">{p.description}</p>
+            </div>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[11px] ${
+                p.active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
+              }`}
+            >
+              {p.active ? "Actif" : "Inactif"}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => toggle.mutate({ id: p.id, nom: p.nom, active: p.active })}
+            >
+              {p.active ? "Désactiver" : "Réactiver"}
+            </Button>
+          </li>
+        ))}
+        {!poles.length && <p className="text-sm text-muted-foreground">Aucun pôle enregistré.</p>}
+      </ul>
+
+      <div className="grid gap-2 md:grid-cols-2">
+        <Input placeholder="Nom du pôle" value={nom} onChange={(e) => setNom(e.target.value)} />
+        <Input
+          placeholder="Description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        />
+      </div>
+      <Button onClick={() => create.mutate()} disabled={!nom.trim() || create.isPending}>
+        Créer le pôle
+      </Button>
+    </section>
   );
 }
