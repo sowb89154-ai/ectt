@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Crown, Plus, Trash2 } from "lucide-react";
+import { Crown, Layers, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AccessDenied, RequireAuth } from "@/components/RequireAuth";
 import { supabase } from "@/integrations/supabase/client";
