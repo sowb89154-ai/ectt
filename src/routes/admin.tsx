@@ -19,7 +19,7 @@ import {
   formatDate,
   fullName,
   logAudit,
-  useIsAdmin,
+  usePermissions,
   useSession,
   type Profile,
 } from "@/lib/ectt";
@@ -51,7 +51,14 @@ const CATEGORIES = ["Cotisation", "Session", "Impression", "M.E.C.C", "Événeme
 
 function Admin() {
   const { userId } = useSession();
-  const { data: isAdmin, isLoading } = useIsAdmin(userId);
+  const perms = usePermissions();
+  const isLoading = perms.loading;
+  const canOpen =
+    perms.isBoard ||
+    perms.canManagePoints ||
+    perms.canFinance ||
+    perms.canAnnounce ||
+    perms.isPresident;
   const qc = useQueryClient();
 
   const { data: members = [] } = useQuery({
@@ -65,7 +72,7 @@ function Admin() {
 
   const { data: audit = [] } = useQuery({
     queryKey: ["audit"],
-    enabled: !!isAdmin,
+    enabled: perms.canAudit,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("audit_logs")
@@ -98,12 +105,12 @@ function Admin() {
   });
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Vérification des droits…</p>;
-  if (!isAdmin)
+  if (!canOpen)
     return (
       <div className="surface-card p-6">
         <h1 className="text-xl font-bold">Accès réservé</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Seuls les administrateurs du club peuvent ouvrir le centre d'administration.
+          Ce centre est réservé au bureau et aux pôles habilités du club.
         </p>
       </div>
     );
@@ -112,6 +119,7 @@ function Admin() {
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">Centre d&apos;administration</h1>
 
+      {perms.canManagePoints && (
       <section className="surface-card space-y-3 p-4">
         <h2 className="text-base font-semibold">Attribuer des points</h2>
         <MemberSelect value={pointMember} onChange={setPointMember} members={members} />
@@ -146,7 +154,9 @@ function Admin() {
           Enregistrer
         </Button>
       </section>
+      )}
 
+      {perms.canManagePoints && (
       <section className="surface-card space-y-3 p-4">
         <h2 className="text-base font-semibold">Marquer une présence</h2>
         <MemberSelect value={attMember} onChange={setAttMember} members={members} />
@@ -174,7 +184,9 @@ function Admin() {
           Enregistrer la présence
         </Button>
       </section>
+      )}
 
+      {perms.canFinance && (
       <section className="surface-card space-y-3 p-4">
         <h2 className="text-base font-semibold">Nouvelle transaction</h2>
         <div className="grid grid-cols-2 gap-3">
@@ -231,7 +243,9 @@ function Admin() {
           Enregistrer
         </Button>
       </section>
+      )}
 
+      {perms.canAnnounce && (
       <section className="surface-card space-y-3 p-4">
         <h2 className="text-base font-semibold">Publier une annonce</h2>
         <div className="space-y-1.5">
@@ -263,7 +277,9 @@ function Admin() {
           Publier
         </Button>
       </section>
+      )}
 
+      {perms.isBoard && (
       <section className="surface-card space-y-3 p-4">
         <h2 className="text-base font-semibold">Créer une élection</h2>
         <div className="space-y-1.5">
@@ -288,7 +304,10 @@ function Admin() {
                 .from("candidates")
                 .insert({ election_id: data.id, nom: elecCand.trim() });
               if (cErr) throw cErr;
-              await logAudit("Élection créée", elecTitle.trim(), userId!);
+              await logAudit("Élection créée", elecTitle.trim(), userId!, {
+                module: "Élections",
+                newValue: elecTitle.trim(),
+              });
               setElecTitle("");
               setElecCand("");
               qc.invalidateQueries();
@@ -299,21 +318,34 @@ function Admin() {
           Créer
         </Button>
       </section>
+      )}
 
+      {perms.canAudit && (
       <section className="surface-card p-4">
         <h2 className="text-base font-semibold">Journal d&apos;audit</h2>
         <ul className="mt-3 space-y-2">
           {audit.map((a) => (
             <li key={a.id} className="rounded-xl bg-muted px-3 py-2 text-sm">
-              <p className="font-medium">{a.action}</p>
+              <p className="font-medium">
+                {a.action}
+                <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+                  {a.module}
+                </span>
+              </p>
               <p className="text-xs text-muted-foreground">
                 {a.target} · {formatDate(a.created_at)}
               </p>
+              {(a.old_value || a.new_value) && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {a.old_value ?? "—"} → {a.new_value ?? "—"}
+                </p>
+              )}
             </li>
           ))}
           {!audit.length && <p className="text-sm text-muted-foreground">Aucune action enregistrée.</p>}
         </ul>
       </section>
+      )}
     </div>
   );
 }

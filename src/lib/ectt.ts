@@ -163,6 +163,18 @@ export const badgeFor = (points: number) =>
           ? "Bronze"
           : "Débutant";
 
-export async function logAudit(action: string, target: string, actorId: string) {
-  await supabase.from("audit_logs").insert({ action, target, actor_id: actorId });
+export async function logAudit(
+  action: string,
+  target: string,
+  actorId: string,
+  extra?: { module?: string; oldValue?: string | null; newValue?: string | null },
+) {
+  await supabase.from("audit_logs").insert({
+    action,
+    target,
+    actor_id: actorId,
+    module: extra?.module ?? "Général",
+    old_value: extra?.oldValue ?? null,
+    new_value: extra?.newValue ?? null,
+  });
 }

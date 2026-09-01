@@ -1,9 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { Megaphone } from "lucide-react";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Megaphone, Send } from "lucide-react";
+import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { formatDate } from "@/lib/ectt";
+import { formatDate, logAudit, usePermissions } from "@/lib/ectt";
 
 export const Route = createFileRoute("/annonces")({
   head: () => ({
@@ -29,7 +34,12 @@ export const Route = createFileRoute("/annonces")({
 });
 
 function Annonces() {
-  const { data: items = [] } = useQuery({
+  const perms = usePermissions();
+  const qc = useQueryClient();
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+
+  const { data: items = [], isLoading, isError } = useQuery({
     queryKey: ["announcements"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -41,9 +51,59 @@ function Annonces() {
     },
   });
 
+  const publish = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("announcements").insert({
+        title: title.trim(),
+        content: content.trim(),
+        published_by: perms.userId,
+      });
+      if (error) throw error;
+      if (perms.userId)
+        await logAudit("Annonce publiée", title.trim(), perms.userId, {
+          module: "Communication",
+          newValue: title.trim(),
+        });
+    },
+    onSuccess: () => {
+      toast.success("Annonce publiée");
+      setTitle("");
+      setContent("");
+      qc.invalidateQueries({ queryKey: ["announcements"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Annonces</h1>
+
+      {perms.canAnnounce && (
+        <section className="surface-card space-y-3 p-5">
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <Send className="size-5 text-primary" /> Publier une annonce
+          </h2>
+          <Input
+            placeholder="Titre"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+          <Textarea
+            rows={4}
+            placeholder="Contenu de l'annonce"
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+          />
+          <Button onClick={() => publish.mutate()} disabled={!title.trim() || publish.isPending}>
+            Publier
+          </Button>
+        </section>
+      )}
+
+      {isLoading && <p className="text-sm text-muted-foreground">Chargement des annonces…</p>}
+      {isError && (
+        <p className="text-sm text-destructive">Impossible de charger les annonces.</p>
+      )}
       {items.map((a) => (
         <article key={a.id} className="surface-card p-4">
           <div className="flex items-center gap-2">
