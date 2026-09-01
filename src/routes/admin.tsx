@@ -243,7 +243,9 @@ function Admin() {
           Enregistrer
         </Button>
       </section>
+      )}
 
+      {perms.canAnnounce && (
       <section className="surface-card space-y-3 p-4">
         <h2 className="text-base font-semibold">Publier une annonce</h2>
         <div className="space-y-1.5">
