@@ -17,11 +17,13 @@ import {
   Sun,
   Sparkles,
   UserRound,
+  Download,
 } from "lucide-react";
 import logo from "@/assets/ectt_logo.png.asset.json";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { usePermissions } from "@/lib/ectt";
+import { useInstallPrompt } from "@/lib/pwa";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
