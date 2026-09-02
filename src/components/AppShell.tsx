@@ -17,15 +17,18 @@ import {
   Sun,
   Sparkles,
   UserRound,
+  Download,
 } from "lucide-react";
 import logo from "@/assets/ectt_logo.png.asset.json";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { usePermissions } from "@/lib/ectt";
+import { useInstallPrompt } from "@/lib/pwa";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const perms = usePermissions();
+  const { canInstall, install } = useInstallPrompt();
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
@@ -79,6 +82,18 @@ export function AppShell({ children }: { children: ReactNode }) {
               Let&apos;s move with the world
             </p>
           </div>
+          {canInstall && (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Télécharger l'application"
+              title="Télécharger l'application"
+              className="text-gold hover:bg-white/10"
+              onClick={install}
+            >
+              <Download className="size-5" />
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon"
