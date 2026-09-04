@@ -1,11 +1,19 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { Search } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Crown, Pencil, Search, UserMinus, UserPlus, X } from "lucide-react";
+import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { fullName, type Profile } from "@/lib/ectt";
+import {
+  fullName,
+  logAudit,
+  useDepartments,
+  usePermissions,
+  type Profile,
+} from "@/lib/ectt";
 import { MemberAvatar } from "@/components/MemberAvatar";
 
 export const Route = createFileRoute("/membres")({
@@ -32,8 +40,13 @@ export const Route = createFileRoute("/membres")({
 });
 
 function Membres() {
+  const perms = usePermissions();
+  const qc = useQueryClient();
   const [q, setQ] = useState("");
-  const { data: members = [] } = useQuery({
+  const [editing, setEditing] = useState<string | null>(null);
+  const { data: departments = [] } = useDepartments();
+
+  const { data: members = [], isLoading, isError } = useQuery({
     queryKey: ["members"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -45,6 +58,132 @@ function Membres() {
     },
   });
 
+  const { data: boardRoles = [] } = useQuery({
+    queryKey: ["all-roles"],
+    enabled: perms.isBoard,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("user_roles").select("user_id, role");
+      if (error) throw error;
+      return data as { user_id: string; role: string }[];
+    },
+  });
+
+  const rolesOf = (id: string) =>
+    boardRoles.filter((r) => r.user_id === id).map((r) => r.role);
+
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["members"] });
+    qc.invalidateQueries({ queryKey: ["all-roles"] });
+    qc.invalidateQueries({ queryKey: ["board-members"] });
+  };
+
+  const save = useMutation({
+    mutationFn: async (p: {
+      id: string;
+      prenom: string;
+      nom: string;
+      fonction: string;
+      department_id: string;
+    }) => {
+      const pole =
+        departments.find((d) => d.id === p.department_id)?.nom ?? "Sans pôle";
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          prenom: p.prenom.trim(),
+          nom: p.nom.trim(),
+          fonction: p.fonction.trim() || "Membre",
+          department_id: p.department_id || null,
+          pole,
+        })
+        .eq("id", p.id);
+      if (error) throw error;
+      if (perms.userId)
+        await logAudit("Membre modifié", `${p.prenom} ${p.nom}`, perms.userId, {
+          module: "Membres",
+          newValue: `${p.fonction || "Membre"} · ${pole}`,
+        });
+    },
+    onSuccess: () => {
+      toast.success("Membre mis à jour");
+      setEditing(null);
+      invalidate();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const toggleBoard = useMutation({
+    mutationFn: async (m: Profile) => {
+      const isBoardMember = rolesOf(m.id).includes("bureau");
+      if (isBoardMember) {
+        const { error } = await supabase
+          .from("user_roles")
+          .delete()
+          .eq("user_id", m.id)
+          .eq("role", "bureau");
+        if (error) throw error;
+        const { error: e2 } = await supabase
+          .from("board_members")
+          .update({ active: false })
+          .eq("user_id", m.id);
+        if (e2) throw e2;
+      } else {
+        const { error } = await supabase
+          .from("user_roles")
+          .insert({ user_id: m.id, role: "bureau" });
+        if (error) throw error;
+        const { error: e2 } = await supabase.from("board_members").insert({
+          user_id: m.id,
+          prenom: m.prenom,
+          nom: m.nom,
+          email: "—",
+          telephone: "—",
+          fonction: m.fonction || "Membre du bureau",
+          department_id: m.department_id,
+        });
+        if (e2) throw e2;
+      }
+      if (perms.userId)
+        await logAudit(
+          isBoardMember ? "Retrait du bureau" : "Ajout au bureau",
+          fullName(m),
+          perms.userId,
+          { module: "Bureau" },
+        );
+    },
+    onSuccess: () => {
+      toast.success("Composition du bureau mise à jour");
+      invalidate();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const toggleActive = useMutation({
+    mutationFn: async (m: Profile) => {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ active: !m.active })
+        .eq("id", m.id);
+      if (error) throw error;
+      if (perms.userId)
+        await logAudit(
+          m.active ? "Membre retiré du club" : "Membre réintégré",
+          fullName(m),
+          perms.userId,
+          {
+            module: "Membres",
+            oldValue: m.active ? "Actif" : "Inactif",
+            newValue: m.active ? "Inactif" : "Actif",
+          },
+        );
+    },
+    onSuccess: () => {
+      toast.success("Statut du membre mis à jour");
+      invalidate();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const filtered = members.filter((m) =>
     `${m.prenom} ${m.nom} ${m.pole}`.toLowerCase().includes(q.toLowerCase()),
   );
@@ -52,6 +191,12 @@ function Membres() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Membres</h1>
+      {perms.canManageBoard && (
+        <p className="text-xs text-muted-foreground">
+          En tant que président, vous pouvez modifier une fiche, ajouter ou retirer un
+          membre du bureau, et désactiver un compte.
+        </p>
+      )}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -62,26 +207,159 @@ function Membres() {
         />
       </div>
 
+      {isLoading && <p className="text-sm text-muted-foreground">Chargement…</p>}
+      {isError && (
+        <p className="text-sm text-destructive">
+          Impossible de charger l'annuaire. Vérifiez votre connexion.
+        </p>
+      )}
+
       <ul className="space-y-2">
-        {filtered.map((m) => (
-          <li key={m.id} className="surface-card flex items-center gap-3 p-3">
-            <MemberAvatar photoUrl={m.photo_url} name={fullName(m)} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{fullName(m)}</p>
-              <p className="truncate text-xs text-muted-foreground">
-                {m.pole} · {m.active ? "actif" : "inactif"}
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-sm font-semibold">{m.points} pts</p>
-              <p className="text-xs text-gold-foreground">{m.badge}</p>
-            </div>
-          </li>
-        ))}
-        {!filtered.length && (
+        {filtered.map((m) => {
+          const roles = rolesOf(m.id);
+          const inBoard = roles.includes("bureau") || roles.includes("president");
+          return (
+            <li key={m.id} className="surface-card p-3">
+              <div className="flex items-center gap-3">
+                <MemberAvatar photoUrl={m.photo_url} name={fullName(m)} />
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-1.5 truncate text-sm font-semibold">
+                    {fullName(m)}
+                    {inBoard && <Crown className="size-3.5 shrink-0 text-gold" />}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {m.pole} · {m.active ? "actif" : "inactif"}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm font-semibold">{m.points} pts</p>
+                  <p className="text-xs text-gold-foreground">{m.badge}</p>
+                </div>
+              </div>
+
+              {perms.canManageBoard && (
+                <div className="mt-2 flex flex-wrap gap-2 border-t border-border pt-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setEditing(editing === m.id ? null : m.id)}
+                  >
+                    {editing === m.id ? (
+                      <X className="size-4" />
+                    ) : (
+                      <Pencil className="size-4" />
+                    )}
+                    {editing === m.id ? "Fermer" : "Modifier"}
+                  </Button>
+                  {!roles.includes("president") && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={toggleBoard.isPending}
+                      onClick={() => toggleBoard.mutate(m)}
+                    >
+                      {roles.includes("bureau") ? (
+                        <UserMinus className="size-4" />
+                      ) : (
+                        <UserPlus className="size-4" />
+                      )}
+                      {roles.includes("bureau") ? "Retirer du bureau" : "Ajouter au bureau"}
+                    </Button>
+                  )}
+                  {m.id !== perms.userId && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={toggleActive.isPending}
+                      onClick={() => toggleActive.mutate(m)}
+                    >
+                      <UserMinus className="size-4 text-destructive" />
+                      {m.active ? "Retirer du club" : "Réintégrer"}
+                    </Button>
+                  )}
+                </div>
+              )}
+
+              {perms.canManageBoard && editing === m.id && (
+                <EditMember
+                  member={m}
+                  departments={departments}
+                  pending={save.isPending}
+                  onSave={(v) => save.mutate({ id: m.id, ...v })}
+                />
+              )}
+            </li>
+          );
+        })}
+        {!isLoading && !filtered.length && (
           <p className="text-sm text-muted-foreground">Aucun membre trouvé.</p>
         )}
       </ul>
+    </div>
+  );
+}
+
+function EditMember({
+  member,
+  departments,
+  pending,
+  onSave,
+}: {
+  member: Profile;
+  departments: { id: string; nom: string }[];
+  pending: boolean;
+  onSave: (v: {
+    prenom: string;
+    nom: string;
+    fonction: string;
+    department_id: string;
+  }) => void;
+}) {
+  const [form, setForm] = useState({
+    prenom: member.prenom,
+    nom: member.nom,
+    fonction: member.fonction ?? "",
+    department_id: member.department_id ?? "",
+  });
+
+  return (
+    <div className="mt-2 space-y-2 rounded-xl border border-border p-3">
+      <div className="grid gap-2 md:grid-cols-2">
+        <Input
+          placeholder="Prénom"
+          value={form.prenom}
+          onChange={(e) => setForm({ ...form, prenom: e.target.value })}
+        />
+        <Input
+          placeholder="Nom"
+          value={form.nom}
+          onChange={(e) => setForm({ ...form, nom: e.target.value })}
+        />
+        <Input
+          placeholder="Fonction"
+          value={form.fonction}
+          onChange={(e) => setForm({ ...form, fonction: e.target.value })}
+        />
+        <select
+          className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+          value={form.department_id}
+          onChange={(e) => setForm({ ...form, department_id: e.target.value })}
+        >
+          <option value="">Sans pôle</option>
+          {departments.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.nom}
+            </option>
+          ))}
+        </select>
+      </div>
+      <Button
+        size="sm"
+        disabled={pending || !form.prenom.trim() || !form.nom.trim()}
+        onClick={() => onSave(form)}
+      >
+        Enregistrer
+      </Button>
     </div>
   );
 }
