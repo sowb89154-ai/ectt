@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usePermissions, fullName } from "@/lib/ectt";
 import { uploadToBucket } from "@/lib/media";
+import { InstallCard } from "@/components/InstallCard";
 
 export const Route = createFileRoute("/profil")({
   head: () => ({
@@ -164,6 +165,8 @@ function Profil() {
           Enregistrer
         </Button>
       </div>
+
+      <InstallCard />
     </div>
   );
 }
