@@ -1,0 +1,1 @@
+CREATE POLICY "president profile update" ON public.profiles FOR UPDATE TO authenticated USING (private.is_president(auth.uid())) WITH CHECK (private.is_president(auth.uid()));
