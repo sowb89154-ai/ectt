@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Crown, Pencil, Search, UserMinus, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -220,7 +220,12 @@ function Membres() {
           const inBoard = roles.includes("bureau") || roles.includes("president");
           return (
             <li key={m.id} className="surface-card p-3">
-              <div className="flex items-center gap-3">
+              <Link
+                to="/membres/$memberId"
+                params={{ memberId: m.id }}
+                className="flex items-center gap-3 rounded-lg transition-colors hover:bg-accent/50"
+                aria-label={`Voir le profil de ${fullName(m)}`}
+              >
                 <MemberAvatar photoUrl={m.photo_url} name={fullName(m)} />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 truncate text-sm font-semibold">
@@ -235,7 +240,7 @@ function Membres() {
                   <p className="text-sm font-semibold">{m.points} pts</p>
                   <p className="text-xs text-gold-foreground">{m.badge}</p>
                 </div>
-              </div>
+              </Link>
 
               {perms.canManageBoard && (
                 <div className="mt-2 flex flex-wrap gap-2 border-t border-border pt-2">

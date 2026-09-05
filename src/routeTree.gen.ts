@@ -22,6 +22,7 @@ import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as RessourcesRouteImport } from './routes/ressources'
 import { Route as SeancesRouteImport } from './routes/seances'
 import { Route as StoriesRouteImport } from './routes/stories'
+import { Route as MembresMemberIdRouteImport } from './routes/membres.$memberId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +89,11 @@ const StoriesRoute = StoriesRouteImport.update({
   path: '/stories',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MembresMemberIdRoute = MembresMemberIdRouteImport.update({
+  id: '/$memberId',
+  path: '/$memberId',
+  getParentRoute: () => MembresRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -97,12 +103,13 @@ export interface FileRoutesByFullPath {
   '/bureau': typeof BureauRoute
   '/elections': typeof ElectionsRoute
   '/finances': typeof FinancesRoute
-  '/membres': typeof MembresRoute
+  '/membres': typeof MembresRouteWithChildren
   '/messagerie': typeof MessagerieRoute
   '/profil': typeof ProfilRoute
   '/ressources': typeof RessourcesRoute
   '/seances': typeof SeancesRoute
   '/stories': typeof StoriesRoute
+  '/membres/$memberId': typeof MembresMemberIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -112,12 +119,13 @@ export interface FileRoutesByTo {
   '/bureau': typeof BureauRoute
   '/elections': typeof ElectionsRoute
   '/finances': typeof FinancesRoute
-  '/membres': typeof MembresRoute
+  '/membres': typeof MembresRouteWithChildren
   '/messagerie': typeof MessagerieRoute
   '/profil': typeof ProfilRoute
   '/ressources': typeof RessourcesRoute
   '/seances': typeof SeancesRoute
   '/stories': typeof StoriesRoute
+  '/membres/$memberId': typeof MembresMemberIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -128,12 +136,13 @@ export interface FileRoutesById {
   '/bureau': typeof BureauRoute
   '/elections': typeof ElectionsRoute
   '/finances': typeof FinancesRoute
-  '/membres': typeof MembresRoute
+  '/membres': typeof MembresRouteWithChildren
   '/messagerie': typeof MessagerieRoute
   '/profil': typeof ProfilRoute
   '/ressources': typeof RessourcesRoute
   '/seances': typeof SeancesRoute
   '/stories': typeof StoriesRoute
+  '/membres/$memberId': typeof MembresMemberIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/ressources'
     | '/seances'
     | '/stories'
+    | '/membres/$memberId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/ressources'
     | '/seances'
     | '/stories'
+    | '/membres/$memberId'
   id:
     | '__root__'
     | '/'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/ressources'
     | '/seances'
     | '/stories'
+    | '/membres/$memberId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -191,7 +203,7 @@ export interface RootRouteChildren {
   BureauRoute: typeof BureauRoute
   ElectionsRoute: typeof ElectionsRoute
   FinancesRoute: typeof FinancesRoute
-  MembresRoute: typeof MembresRoute
+  MembresRoute: typeof MembresRouteWithChildren
   MessagerieRoute: typeof MessagerieRoute
   ProfilRoute: typeof ProfilRoute
   RessourcesRoute: typeof RessourcesRoute
@@ -292,8 +304,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/membres/$memberId': {
+      id: '/membres/$memberId'
+      path: '/$memberId'
+      fullPath: '/membres/$memberId'
+      preLoaderRoute: typeof MembresMemberIdRouteImport
+      parentRoute: typeof MembresRoute
+    }
   }
 }
+
+interface MembresRouteChildren {
+  MembresMemberIdRoute: typeof MembresMemberIdRoute
+}
+
+const MembresRouteChildren: MembresRouteChildren = {
+  MembresMemberIdRoute: MembresMemberIdRoute,
+}
+
+const MembresRouteWithChildren =
+  MembresRoute._addFileChildren(MembresRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -303,7 +333,7 @@ const rootRouteChildren: RootRouteChildren = {
   BureauRoute: BureauRoute,
   ElectionsRoute: ElectionsRoute,
   FinancesRoute: FinancesRoute,
-  MembresRoute: MembresRoute,
+  MembresRoute: MembresRouteWithChildren,
   MessagerieRoute: MessagerieRoute,
   ProfilRoute: ProfilRoute,
   RessourcesRoute: RessourcesRoute,
