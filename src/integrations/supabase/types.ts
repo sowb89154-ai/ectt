@@ -278,6 +278,7 @@ export type Database = {
           created_at: string
           department_id: string | null
           id: string
+          media_url: string | null
           recipient_id: string | null
           sender_id: string
         }
@@ -287,6 +288,7 @@ export type Database = {
           created_at?: string
           department_id?: string | null
           id?: string
+          media_url?: string | null
           recipient_id?: string | null
           sender_id: string
         }
@@ -296,6 +298,7 @@ export type Database = {
           created_at?: string
           department_id?: string | null
           id?: string
+          media_url?: string | null
           recipient_id?: string | null
           sender_id?: string
         }
