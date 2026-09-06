@@ -18,6 +18,7 @@ import {
   Sparkles,
   UserRound,
   Download,
+  Layers,
 } from "lucide-react";
 import logo from "@/assets/ectt_logo.png.asset.json";
 import { supabase } from "@/integrations/supabase/client";
@@ -54,6 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     { to: "/", label: "Accueil", icon: LayoutDashboard, show: true },
     { to: "/stories", label: "Stories", icon: Sparkles, show: true },
     { to: "/membres", label: "Membres", icon: Users, show: true },
+    { to: "/poles", label: "Pôles", icon: Layers, show: true },
     { to: "/seances", label: "Séances", icon: CalendarCheck, show: true },
     { to: "/ressources", label: "Ressources", icon: BookOpen, show: true },
     { to: "/annonces", label: "Annonces", icon: Megaphone, show: true },

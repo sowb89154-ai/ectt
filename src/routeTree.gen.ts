@@ -18,11 +18,13 @@ import { Route as ElectionsRouteImport } from './routes/elections'
 import { Route as FinancesRouteImport } from './routes/finances'
 import { Route as MembresRouteImport } from './routes/membres'
 import { Route as MessagerieRouteImport } from './routes/messagerie'
+import { Route as PolesRouteImport } from './routes/poles'
 import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as RessourcesRouteImport } from './routes/ressources'
 import { Route as SeancesRouteImport } from './routes/seances'
 import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as MembresMemberIdRouteImport } from './routes/membres.$memberId'
+import { Route as PolesPoleIdRouteImport } from './routes/poles.$poleId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -69,6 +71,11 @@ const MessagerieRoute = MessagerieRouteImport.update({
   path: '/messagerie',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PolesRoute = PolesRouteImport.update({
+  id: '/poles',
+  path: '/poles',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfilRoute = ProfilRouteImport.update({
   id: '/profil',
   path: '/profil',
@@ -94,6 +101,11 @@ const MembresMemberIdRoute = MembresMemberIdRouteImport.update({
   path: '/$memberId',
   getParentRoute: () => MembresRoute,
 } as any)
+const PolesPoleIdRoute = PolesPoleIdRouteImport.update({
+  id: '/$poleId',
+  path: '/$poleId',
+  getParentRoute: () => PolesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -105,11 +117,13 @@ export interface FileRoutesByFullPath {
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRouteWithChildren
   '/messagerie': typeof MessagerieRoute
+  '/poles': typeof PolesRouteWithChildren
   '/profil': typeof ProfilRoute
   '/ressources': typeof RessourcesRoute
   '/seances': typeof SeancesRoute
   '/stories': typeof StoriesRoute
   '/membres/$memberId': typeof MembresMemberIdRoute
+  '/poles/$poleId': typeof PolesPoleIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -121,11 +135,13 @@ export interface FileRoutesByTo {
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRouteWithChildren
   '/messagerie': typeof MessagerieRoute
+  '/poles': typeof PolesRouteWithChildren
   '/profil': typeof ProfilRoute
   '/ressources': typeof RessourcesRoute
   '/seances': typeof SeancesRoute
   '/stories': typeof StoriesRoute
   '/membres/$memberId': typeof MembresMemberIdRoute
+  '/poles/$poleId': typeof PolesPoleIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -138,11 +154,13 @@ export interface FileRoutesById {
   '/finances': typeof FinancesRoute
   '/membres': typeof MembresRouteWithChildren
   '/messagerie': typeof MessagerieRoute
+  '/poles': typeof PolesRouteWithChildren
   '/profil': typeof ProfilRoute
   '/ressources': typeof RessourcesRoute
   '/seances': typeof SeancesRoute
   '/stories': typeof StoriesRoute
   '/membres/$memberId': typeof MembresMemberIdRoute
+  '/poles/$poleId': typeof PolesPoleIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -156,11 +174,13 @@ export interface FileRouteTypes {
     | '/finances'
     | '/membres'
     | '/messagerie'
+    | '/poles'
     | '/profil'
     | '/ressources'
     | '/seances'
     | '/stories'
     | '/membres/$memberId'
+    | '/poles/$poleId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -172,11 +192,13 @@ export interface FileRouteTypes {
     | '/finances'
     | '/membres'
     | '/messagerie'
+    | '/poles'
     | '/profil'
     | '/ressources'
     | '/seances'
     | '/stories'
     | '/membres/$memberId'
+    | '/poles/$poleId'
   id:
     | '__root__'
     | '/'
@@ -188,11 +210,13 @@ export interface FileRouteTypes {
     | '/finances'
     | '/membres'
     | '/messagerie'
+    | '/poles'
     | '/profil'
     | '/ressources'
     | '/seances'
     | '/stories'
     | '/membres/$memberId'
+    | '/poles/$poleId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -205,6 +229,7 @@ export interface RootRouteChildren {
   FinancesRoute: typeof FinancesRoute
   MembresRoute: typeof MembresRouteWithChildren
   MessagerieRoute: typeof MessagerieRoute
+  PolesRoute: typeof PolesRouteWithChildren
   ProfilRoute: typeof ProfilRoute
   RessourcesRoute: typeof RessourcesRoute
   SeancesRoute: typeof SeancesRoute
@@ -276,6 +301,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MessagerieRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/poles': {
+      id: '/poles'
+      path: '/poles'
+      fullPath: '/poles'
+      preLoaderRoute: typeof PolesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profil': {
       id: '/profil'
       path: '/profil'
@@ -311,6 +343,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MembresMemberIdRouteImport
       parentRoute: typeof MembresRoute
     }
+    '/poles/$poleId': {
+      id: '/poles/$poleId'
+      path: '/$poleId'
+      fullPath: '/poles/$poleId'
+      preLoaderRoute: typeof PolesPoleIdRouteImport
+      parentRoute: typeof PolesRoute
+    }
   }
 }
 
@@ -325,6 +364,16 @@ const MembresRouteChildren: MembresRouteChildren = {
 const MembresRouteWithChildren =
   MembresRoute._addFileChildren(MembresRouteChildren)
 
+interface PolesRouteChildren {
+  PolesPoleIdRoute: typeof PolesPoleIdRoute
+}
+
+const PolesRouteChildren: PolesRouteChildren = {
+  PolesPoleIdRoute: PolesPoleIdRoute,
+}
+
+const PolesRouteWithChildren = PolesRoute._addFileChildren(PolesRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
@@ -335,6 +384,7 @@ const rootRouteChildren: RootRouteChildren = {
   FinancesRoute: FinancesRoute,
   MembresRoute: MembresRouteWithChildren,
   MessagerieRoute: MessagerieRoute,
+  PolesRoute: PolesRouteWithChildren,
   ProfilRoute: ProfilRoute,
   RessourcesRoute: RessourcesRoute,
   SeancesRoute: SeancesRoute,
