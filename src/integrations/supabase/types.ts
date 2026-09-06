@@ -200,7 +200,9 @@ export type Database = {
           created_at: string
           description: string
           id: string
+          liens_externes: Json
           nom: string
+          objectifs: string
           responsable_id: string | null
         }
         Insert: {
@@ -208,7 +210,9 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          liens_externes?: Json
           nom: string
+          objectifs?: string
           responsable_id?: string | null
         }
         Update: {
@@ -216,7 +220,9 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          liens_externes?: Json
           nom?: string
+          objectifs?: string
           responsable_id?: string | null
         }
         Relationships: []
