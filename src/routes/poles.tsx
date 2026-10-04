@@ -68,7 +68,15 @@ function Poles() {
                   </span>
                 )}
               </div>
-              {open ? (
+              <div className="mt-3 flex flex-wrap items-center gap-4">
+                <Link
+                  to="/poles/$poleId/details"
+                  params={{ poleId: d.id }}
+                  className="inline-flex text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  Voir la fiche du pôle
+                </Link>
+                {open ? (
                 <Link
                   to="/poles/$poleId"
                   params={{ poleId: d.id }}
