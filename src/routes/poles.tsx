@@ -88,7 +88,8 @@ function Poles() {
                 <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Lock className="size-3.5" /> Espace réservé aux membres de ce pôle
                 </p>
-              )}
+                )}
+              </div>
             </li>
           );
         })}
