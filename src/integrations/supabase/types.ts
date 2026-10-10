@@ -401,6 +401,7 @@ export type Database = {
           department_id: string | null
           fonction: string
           id: string
+          is_board: boolean
           nom: string
           photo_url: string | null
           points: number
@@ -414,6 +415,7 @@ export type Database = {
           department_id?: string | null
           fonction?: string
           id: string
+          is_board?: boolean
           nom?: string
           photo_url?: string | null
           points?: number
@@ -427,6 +429,7 @@ export type Database = {
           department_id?: string | null
           fonction?: string
           id?: string
+          is_board?: boolean
           nom?: string
           photo_url?: string | null
           points?: number

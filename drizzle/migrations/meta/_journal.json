@@ -8,6 +8,13 @@
       "when": 1791640873445,
       "tag": "0000_block_board_points",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791641096979,
+      "tag": "0001_profiles_is_board",
+      "breakpoints": true
     }
   ]
 }

@@ -48,7 +48,7 @@ function Dashboard() {
         supabase.from("profiles").select("id", { count: "exact", head: true }).eq("active", true),
         supabase.from("transactions").select("type, montant"),
         supabase.from("attendance").select("id", { count: "exact", head: true }).eq("member_id", userId!),
-        supabase.from("profiles").select("prenom, nom, points, badge").order("points", { ascending: false }).limit(5),
+        supabase.from("profiles").select("prenom, nom, points, badge").eq("is_board", false).order("points", { ascending: false }).limit(5),
         supabase.from("announcements").select("*").order("created_at", { ascending: false }).limit(3),
       ]);
       const solde = (tx.data ?? []).reduce(
@@ -73,12 +73,16 @@ function Dashboard() {
           {profile ? fullName(profile) : "Membre ECTT"}
         </h1>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
-          <span className="rounded-full bg-gold px-3 py-1 font-semibold text-gold-foreground">
-            {profile?.badge ?? "Bronze"}
-          </span>
-          <span className="rounded-full bg-white/15 px-3 py-1">
-            {profile?.points ?? 0} points
-          </span>
+          {!profile?.is_board && (
+            <>
+              <span className="rounded-full bg-gold px-3 py-1 font-semibold text-gold-foreground">
+                {profile?.badge ?? "Bronze"}
+              </span>
+              <span className="rounded-full bg-white/15 px-3 py-1">
+                {profile?.points ?? 0} points
+              </span>
+            </>
+          )}
         <span className="rounded-full bg-white/15 px-3 py-1">
             {perms.dept ? `Pôle ${perms.dept}` : profile?.fonction || "Membre"}
           </span>
@@ -91,7 +95,9 @@ function Dashboard() {
           <StatCard icon={Coins} label="Solde caisse" value={fcfa(stats?.solde ?? 0)} />
         )}
         <StatCard icon={CalendarCheck} label="Mes présences" value={String(stats?.presences ?? 0)} />
-        <StatCard icon={Award} label="Mon badge" value={profile?.badge ?? "Bronze"} />
+        {!profile?.is_board && (
+          <StatCard icon={Award} label="Mon badge" value={profile?.badge ?? "Bronze"} />
+        )}
       </section>
 
       <section className="surface-card p-5">

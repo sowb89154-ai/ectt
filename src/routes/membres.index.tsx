@@ -236,10 +236,12 @@ function Membres() {
                     {m.pole} · {m.active ? "actif" : "inactif"}
                   </p>
                 </div>
-                <div className="text-right">
-                  <p className="text-sm font-semibold">{m.points} pts</p>
-                  <p className="text-xs text-gold-foreground">{m.badge}</p>
-                </div>
+                {!m.is_board && (
+                  <div className="text-right">
+                    <p className="text-sm font-semibold">{m.points} pts</p>
+                    <p className="text-xs text-gold-foreground">{m.badge}</p>
+                  </div>
+                )}
               </Link>
 
               {perms.canManageBoard && (
