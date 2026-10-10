@@ -76,9 +76,11 @@ function MemberProfile() {
     },
   });
 
-  const isBoardMember = boardRoles.some(
-    (r) => r.user_id === memberId && (r.role === "bureau" || r.role === "president"),
-  );
+  const isBoardMember =
+    !!member?.is_board ||
+    boardRoles.some(
+      (r) => r.user_id === memberId && (r.role === "bureau" || r.role === "president"),
+    );
 
   if (isLoading)
     return <p className="text-sm text-muted-foreground">Chargement du profil…</p>;
