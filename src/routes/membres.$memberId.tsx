@@ -122,6 +122,7 @@ function MemberProfile() {
         </div>
       </section>
 
+      {!member.is_board && (
       <div className="grid grid-cols-2 gap-3">
         <div className="surface-card p-4 text-center">
           <Award className="mx-auto size-5 text-gold" />
@@ -134,6 +135,7 @@ function MemberProfile() {
           <p className="text-xs text-muted-foreground">Badge</p>
         </div>
       </div>
+      )}
 
       {!isMe && (
         <Button asChild className="w-full">

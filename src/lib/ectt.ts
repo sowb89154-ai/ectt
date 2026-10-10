@@ -19,6 +19,7 @@ export type Profile = {
   points: number;
   badge: string;
   active: boolean;
+  is_board: boolean;
   created_at: string;
 };
 
