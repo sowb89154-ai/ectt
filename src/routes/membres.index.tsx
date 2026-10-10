@@ -217,7 +217,8 @@ function Membres() {
       <ul className="space-y-2">
         {filtered.map((m) => {
           const roles = rolesOf(m.id);
-          const inBoard = roles.includes("bureau") || roles.includes("president");
+          const inBoard =
+            m.is_board || roles.includes("bureau") || roles.includes("president");
           return (
             <li key={m.id} className="surface-card p-3">
               <Link
@@ -232,6 +233,11 @@ function Membres() {
                     {fullName(m)}
                     {inBoard && <Crown className="size-3.5 shrink-0 text-gold" />}
                   </p>
+                  {inBoard && (
+                    <p className="truncate text-xs font-medium text-primary">
+                      {m.fonction || "Membre du bureau"}
+                    </p>
+                  )}
                   <p className="truncate text-xs text-muted-foreground">
                     {m.pole} · {m.active ? "actif" : "inactif"}
                   </p>
