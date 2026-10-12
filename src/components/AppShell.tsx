@@ -23,6 +23,17 @@ import {
 import logo from "@/assets/ectt_logo.png.asset.json";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { usePermissions } from "@/lib/ectt";
 import { useInstallPrompt } from "@/lib/pwa";
 
@@ -117,15 +128,30 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             </Button>
           )}
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Se déconnecter"
-            className="text-primary-foreground hover:bg-white/10"
-            onClick={signOut}
-          >
-            <LogOut className="size-5" />
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Se déconnecter"
+                className="text-primary-foreground hover:bg-white/10"
+              >
+                <LogOut className="size-5" />
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Se déconnecter ?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Vous devrez saisir à nouveau votre email et votre mot de passe pour accéder à votre espace membre.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Annuler</AlertDialogCancel>
+                <AlertDialogAction onClick={signOut}>Se déconnecter</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
 
         <nav className="mx-auto hidden max-w-5xl flex-wrap gap-1 px-4 pb-2 md:flex">
