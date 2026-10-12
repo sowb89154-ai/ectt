@@ -15,6 +15,13 @@
       "when": 1791641096979,
       "tag": "0001_profiles_is_board",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791844528003,
+      "tag": "0002_attendance_points_values",
+      "breakpoints": true
     }
   ]
 }

@@ -33,8 +33,8 @@ export const Route = createFileRoute("/seances")({
 });
 
 const STATUSES = [
-  { value: "present", label: "Présent (+1)" },
-  { value: "retard", label: "Retard (+2)" },
+  { value: "present", label: "Présent (+3)" },
+  { value: "retard", label: "Retard (+1)" },
   { value: "participation", label: "Participation (+5)" },
 ];
 
