@@ -1,5 +1,4 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { RequireAuth } from "@/components/RequireAuth";
 
 export const Route = createFileRoute("/membres")({
   head: () => ({
@@ -17,9 +16,5 @@ export const Route = createFileRoute("/membres")({
       },
     ],
   }),
-  component: () => (
-    <RequireAuth>
-      <Outlet />
-    </RequireAuth>
-  ),
+  component: () => <Outlet />,
 });
