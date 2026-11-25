@@ -36,6 +36,13 @@
       "when": 1795620411356,
       "tag": "0004_bind_message_media_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795620698261,
+      "tag": "0005_votes_only_open_elections",
+      "breakpoints": true
     }
   ]
 }
