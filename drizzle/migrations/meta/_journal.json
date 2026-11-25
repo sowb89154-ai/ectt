@@ -43,6 +43,13 @@
       "when": 1795620698261,
       "tag": "0005_votes_only_open_elections",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795620775051,
+      "tag": "0006_lock_profile_privileged_fields",
+      "breakpoints": true
     }
   ]
 }
