@@ -19,7 +19,9 @@ import {
   UserRound,
   Download,
   Layers,
+  Menu,
 } from "lucide-react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import logo from "@/assets/ectt_logo.png.asset.json";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -42,6 +44,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const perms = usePermissions();
   const { canInstall, install } = useInstallPrompt();
   const [dark, setDark] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem("ectt-theme");
@@ -76,11 +79,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     { to: "/finances", label: "Trésorerie", icon: Wallet, show: perms.canViewFinance },
   ].filter((i) => i.show);
 
-  const mobileNav = nav.slice(0, 5);
+  const mobileNav = nav.slice(0, 4);
 
   return (
-    <div className="min-h-screen bg-background pb-24 md:pb-0">
-      <header className="hero-gradient sticky top-0 z-30 text-primary-foreground">
+    <div className="min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
+      <header className="hero-gradient sticky top-0 z-30 text-primary-foreground pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
           <img
             src={logo.url}
@@ -101,7 +104,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               size="icon"
               aria-label="Télécharger l'application"
               title="Télécharger l'application"
-              className="text-gold hover:bg-white/10"
+              className="hidden text-gold hover:bg-white/10 md:inline-flex"
               onClick={install}
             >
               <Download className="size-5" />
@@ -111,7 +114,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             variant="ghost"
             size="icon"
             aria-label="Changer de thème"
-            className="text-primary-foreground hover:bg-white/10"
+            className="hidden text-primary-foreground hover:bg-white/10 md:inline-flex"
             onClick={toggleTheme}
           >
             {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
@@ -122,7 +125,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           </Button>
           {perms.isPresident && (
-            <Button asChild variant="ghost" size="icon" className="text-primary-foreground hover:bg-white/10">
+            <Button asChild variant="ghost" size="icon" className="hidden md:inline-flex text-primary-foreground hover:bg-white/10">
               <Link to="/admin" aria-label="Administration">
                 <ShieldCheck className="size-5" />
               </Link>
@@ -171,13 +174,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main className="mx-auto w-full max-w-5xl px-4 py-6">{children}</main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <div className="mx-auto flex max-w-5xl">
           {mobileNav.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="flex flex-1 flex-col items-center gap-1 py-2 text-[11px] text-muted-foreground"
+              className="flex flex-1 flex-col items-center gap-1 min-h-14 justify-center py-2 text-xs text-muted-foreground"
               activeProps={{ className: "text-primary font-semibold" }}
               activeOptions={{ exact: item.to === "/" }}
             >
@@ -185,6 +188,54 @@ export function AppShell({ children }: { children: ReactNode }) {
               {item.label}
             </Link>
           ))}
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+            <SheetTrigger asChild>
+              <button
+                type="button"
+                className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 py-2 text-xs text-muted-foreground"
+              >
+                <Menu className="size-5" />
+                Plus
+              </button>
+            </SheetTrigger>
+            <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto rounded-t-2xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+              <SheetHeader>
+                <SheetTitle>Menu</SheetTitle>
+              </SheetHeader>
+              <div className="grid grid-cols-3 gap-2 px-4">
+                {[
+                  ...nav,
+                  { to: "/profil", label: "Profil", icon: UserRound, show: true },
+                  ...(perms.isPresident
+                    ? [{ to: "/admin", label: "Admin", icon: ShieldCheck, show: true }]
+                    : []),
+                ].map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl bg-muted p-2 text-center text-xs"
+                    activeProps={{ className: "ring-2 ring-primary font-semibold" }}
+                    activeOptions={{ exact: item.to === "/" }}
+                  >
+                    <item.icon className="size-6 text-primary" />
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+              <div className="mt-4 grid gap-2 px-4">
+                <Button variant="outline" className="h-12 justify-start" onClick={toggleTheme}>
+                  {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
+                  {dark ? "Mode clair" : "Mode sombre"}
+                </Button>
+                {canInstall && (
+                  <Button variant="outline" className="h-12 justify-start" onClick={install}>
+                    <Download className="size-5" /> Installer l&apos;application
+                  </Button>
+                )}
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </nav>
     </div>
