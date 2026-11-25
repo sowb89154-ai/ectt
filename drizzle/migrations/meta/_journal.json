@@ -29,6 +29,13 @@
       "when": 1795620114106,
       "tag": "0003_restrict_member_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795620411356,
+      "tag": "0004_bind_message_media_reads",
+      "breakpoints": true
     }
   ]
 }
