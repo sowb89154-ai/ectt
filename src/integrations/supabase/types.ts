@@ -332,6 +332,7 @@ export type Database = {
           contenu: string
           created_at: string
           id: string
+          link: string | null
           lu: boolean
           titre: string
           user_id: string
@@ -340,6 +341,7 @@ export type Database = {
           contenu?: string
           created_at?: string
           id?: string
+          link?: string | null
           lu?: boolean
           titre: string
           user_id: string
@@ -348,6 +350,7 @@ export type Database = {
           contenu?: string
           created_at?: string
           id?: string
+          link?: string | null
           lu?: boolean
           titre?: string
           user_id?: string

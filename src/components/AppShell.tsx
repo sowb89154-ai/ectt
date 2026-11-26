@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { usePermissions } from "@/lib/ectt";
 import { useInstallPrompt } from "@/lib/pwa";
+import { NotificationsBell } from "@/components/NotificationsBell";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -119,6 +120,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
           </Button>
+          <NotificationsBell userId={perms.userId} />
           <Button asChild variant="ghost" size="icon" className="text-primary-foreground hover:bg-white/10">
             <Link to="/profil" aria-label="Mon profil">
               <UserRound className="size-5" />
