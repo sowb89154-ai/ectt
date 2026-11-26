@@ -17,6 +17,9 @@ export type Database = {
       announcements: {
         Row: {
           archived: boolean
+          attachment_name: string | null
+          attachment_path: string | null
+          attachment_type: string | null
           content: string
           created_at: string
           id: string
@@ -25,6 +28,9 @@ export type Database = {
         }
         Insert: {
           archived?: boolean
+          attachment_name?: string | null
+          attachment_path?: string | null
+          attachment_type?: string | null
           content?: string
           created_at?: string
           id?: string
@@ -33,6 +39,9 @@ export type Database = {
         }
         Update: {
           archived?: boolean
+          attachment_name?: string | null
+          attachment_path?: string | null
+          attachment_type?: string | null
           content?: string
           created_at?: string
           id?: string
@@ -448,6 +457,9 @@ export type Database = {
       }
       resources: {
         Row: {
+          attachment_name: string | null
+          attachment_path: string | null
+          attachment_type: string | null
           categorie: string
           created_at: string
           created_by: string | null
@@ -459,6 +471,9 @@ export type Database = {
           validated: boolean
         }
         Insert: {
+          attachment_name?: string | null
+          attachment_path?: string | null
+          attachment_type?: string | null
           categorie?: string
           created_at?: string
           created_by?: string | null
@@ -470,6 +485,9 @@ export type Database = {
           validated?: boolean
         }
         Update: {
+          attachment_name?: string | null
+          attachment_path?: string | null
+          attachment_type?: string | null
           categorie?: string
           created_at?: string
           created_by?: string | null

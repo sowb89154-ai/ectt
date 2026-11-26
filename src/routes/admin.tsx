@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
 import { Button } from "@/components/ui/button";
+import { ATTACHMENT_ACCEPT, uploadAttachment } from "@/lib/media";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -96,6 +97,8 @@ function Admin() {
   const [txDesc, setTxDesc] = useState("");
   const [annTitle, setAnnTitle] = useState("");
   const [annBody, setAnnBody] = useState("");
+  const [annFile, setAnnFile] = useState<File | null>(null);
+  const [annFileInputKey, setAnnFileInputKey] = useState(0);
   const [elecTitle, setElecTitle] = useState("");
   const [elecCand, setElecCand] = useState("");
 
@@ -256,19 +259,43 @@ function Admin() {
           <Label htmlFor="contenu">Contenu</Label>
           <Textarea id="contenu" rows={4} value={annBody} onChange={(e) => setAnnBody(e.target.value)} />
         </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="admin-ann-file">Pièce jointe (facultative, 25 Mo maximum)</Label>
+          <Input
+            key={annFileInputKey}
+            id="admin-ann-file"
+            type="file"
+            accept={ATTACHMENT_ACCEPT}
+            onChange={(e) => setAnnFile(e.target.files?.[0] ?? null)}
+          />
+        </div>
         <Button
           disabled={!annTitle.trim() || run.isPending}
           onClick={() =>
             run.mutate(async () => {
-              const { error } = await supabase.from("announcements").insert({
-                title: annTitle.trim(),
-                content: annBody.trim(),
-                published_by: userId,
-              });
-              if (error) throw error;
+              let attachmentPath: string | null = null;
+              try {
+                if (annFile)
+                  attachmentPath = await uploadAttachment("announcements", userId!, annFile);
+                const { error } = await supabase.from("announcements").insert({
+                  title: annTitle.trim(),
+                  content: annBody.trim(),
+                  published_by: userId,
+                  attachment_path: attachmentPath,
+                  attachment_name: annFile?.name ?? null,
+                  attachment_type: annFile?.type || null,
+                });
+                if (error) throw error;
+              } catch (error) {
+                if (attachmentPath)
+                  await supabase.storage.from("announcements").remove([attachmentPath]);
+                throw error;
+              }
               await logAudit("Annonce publiée", annTitle.trim(), userId!);
               setAnnTitle("");
               setAnnBody("");
+              setAnnFile(null);
+              setAnnFileInputKey((key) => key + 1);
               qc.invalidateQueries();
               toast.success("Annonce publiée");
             })

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { RequireAuth } from "@/components/RequireAuth";
 import { MemberAvatar } from "@/components/MemberAvatar";
+import { FileAttachment } from "@/components/FileAttachment";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -228,17 +229,30 @@ function PoleSpace() {
         <ul className="mt-3 space-y-2">
           {resources.map((r) => (
             <li key={r.id} className="rounded-xl bg-muted px-3 py-2">
-              <a
-                href={r.url}
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
-              >
-                {r.titre}
-              </a>
+              {r.url ? (
+                <a
+                  href={r.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  {r.titre}
+                </a>
+              ) : (
+                <p className="text-sm font-semibold">{r.titre}</p>
+              )}
               <p className="text-xs text-muted-foreground">
                 {r.categorie} · {r.format}
               </p>
+              {r.attachment_path && (
+                <div className="mt-2">
+                  <FileAttachment
+                    bucket="resources"
+                    path={r.attachment_path}
+                    name={r.attachment_name}
+                  />
+                </div>
+              )}
             </li>
           ))}
           {!resources.length && (

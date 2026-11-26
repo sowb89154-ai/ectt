@@ -4,10 +4,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
+import { FileAttachment } from "@/components/FileAttachment";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePermissions } from "@/lib/ectt";
+import { ATTACHMENT_ACCEPT, uploadAttachment } from "@/lib/media";
 
 export const Route = createFileRoute("/ressources")({
   head: () => ({
@@ -23,6 +25,8 @@ export const Route = createFileRoute("/ressources")({
         property: "og:description",
         content: "Supports d'apprentissage validés du club.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (
@@ -33,7 +37,15 @@ export const Route = createFileRoute("/ressources")({
 });
 
 const CATEGORIES = ["Grammaire", "Vocabulaire", "Prononciation", "Culture", "Examens"];
-const FORMATS = ["PDF", "Audio", "Vidéo", "Lien"];
+const FORMATS = ["PDF", "Audio", "Vidéo", "Image", "Document", "Lien"];
+
+function formatForFile(file: File) {
+  if (file.type === "application/pdf") return "PDF";
+  if (file.type.startsWith("audio/")) return "Audio";
+  if (file.type.startsWith("video/")) return "Vidéo";
+  if (file.type.startsWith("image/")) return "Image";
+  return "Document";
+}
 
 function Ressources() {
   const perms = usePermissions();
@@ -45,6 +57,8 @@ function Ressources() {
     url: "",
     description: "",
   });
+  const [file, setFile] = useState<File | null>(null);
+  const [fileInputKey, setFileInputKey] = useState(0);
 
   const { data: resources = [] } = useQuery({
     queryKey: ["resources"],
@@ -60,15 +74,32 @@ function Ressources() {
 
   const add = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("resources").insert({
-        ...form,
-        created_by: perms.userId,
-      });
-      if (error) throw error;
+      let attachmentPath: string | null = null;
+      try {
+        if (file) {
+          if (!perms.userId) throw new Error("Session expirée, reconnectez-vous.");
+          attachmentPath = await uploadAttachment("resources", perms.userId, file);
+        }
+        const { error } = await supabase.from("resources").insert({
+          ...form,
+          url: form.url.trim(),
+          created_by: perms.userId,
+          attachment_path: attachmentPath,
+          attachment_name: file?.name ?? null,
+          attachment_type: file?.type || null,
+        });
+        if (error) throw error;
+      } catch (error) {
+        if (attachmentPath)
+          await supabase.storage.from("resources").remove([attachmentPath]);
+        throw error;
+      }
     },
     onSuccess: () => {
       toast.success("Ressource proposée, en attente de validation");
       setForm({ titre: "", categorie: CATEGORIES[0]!, format: FORMATS[0]!, url: "", description: "" });
+      setFile(null);
+      setFileInputKey((key) => key + 1);
       qc.invalidateQueries({ queryKey: ["resources"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -118,16 +149,25 @@ function Ressources() {
             {r.description && (
               <p className="mt-2 text-sm text-muted-foreground">{r.description}</p>
             )}
-            {r.url && (
-              <a
-                href={r.url}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-2 inline-block text-sm font-medium text-primary underline"
-              >
-                Ouvrir la ressource
-              </a>
-            )}
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {r.url && (
+                <a
+                  href={r.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sm font-medium text-primary underline"
+                >
+                  Ouvrir le lien
+                </a>
+              )}
+              {r.attachment_path && (
+                <FileAttachment
+                  bucket="resources"
+                  path={r.attachment_path}
+                  name={r.attachment_name}
+                />
+              )}
+            </div>
             {!r.validated && perms.canValidateResources && (
               <Button
                 size="sm"
@@ -173,7 +213,7 @@ function Ressources() {
             </select>
           </div>
           <Input
-            placeholder="Lien (https://…)"
+            placeholder="Lien (facultatif si vous joignez un fichier)"
             value={form.url}
             onChange={(e) => setForm({ ...form, url: e.target.value })}
           />
@@ -182,8 +222,28 @@ function Ressources() {
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
           />
-          <Button onClick={() => add.mutate()} disabled={!form.titre}>
-            Proposer
+          <div className="space-y-1.5">
+            <label htmlFor="resource-file" className="text-sm font-medium">
+              Fichier (facultatif si vous indiquez un lien, 25 Mo maximum)
+            </label>
+            <Input
+              key={fileInputKey}
+              id="resource-file"
+              type="file"
+              accept={ATTACHMENT_ACCEPT}
+              onChange={(e) => {
+                const selected = e.target.files?.[0] ?? null;
+                setFile(selected);
+                if (selected) setForm((current) => ({ ...current, format: formatForFile(selected) }));
+              }}
+              className="cursor-pointer"
+            />
+          </div>
+          <Button
+            onClick={() => add.mutate()}
+            disabled={!form.titre.trim() || (!form.url.trim() && !file) || add.isPending}
+          >
+            {add.isPending ? "Envoi…" : "Proposer"}
           </Button>
         </section>
       )}
