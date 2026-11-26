@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { usePermissions, fullName, type Profile } from "@/lib/ectt";
-import { uploadToBucket, useSignedUrl, isVideo, isAudio } from "@/lib/media";
+import { uploadToBucket, useStoryMediaUrl, isVideo, isAudio } from "@/lib/media";
 
 export const Route = createFileRoute("/stories")({
   head: () => ({
@@ -167,8 +167,11 @@ function Stories() {
 }
 
 function StoryMedia({ path }: { path: string }) {
-  const { data: url } = useSignedUrl("stories", path);
-  if (!url) return null;
+  const { url, isError, isLoading } = useStoryMediaUrl(path);
+  if (isLoading)
+    return <p className="mt-2 text-xs text-muted-foreground">Chargement du média…</p>;
+  if (isError || !url)
+    return <p className="mt-2 text-xs text-destructive">Ce média n'est plus disponible.</p>;
   if (isVideo(path))
     return <video src={url} controls className="mt-2 w-full rounded-lg" />;
   if (isAudio(path))

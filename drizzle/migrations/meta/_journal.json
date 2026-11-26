@@ -57,6 +57,13 @@
       "when": 1795653527891,
       "tag": "0007_add_announcement_resource_attachments",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795653788507,
+      "tag": "0008_revalidate_story_media_downloads",
+      "breakpoints": true
     }
   ]
 }

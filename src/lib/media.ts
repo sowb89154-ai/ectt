@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -15,6 +16,37 @@ export function useSignedUrl(bucket: string, path: string | null | undefined) {
       return data.signedUrl;
     },
   });
+}
+
+/** Télécharge une story avec les droits actuels, sans lien signé réutilisable. */
+export function useStoryMediaUrl(path: string) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [isError, setIsError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    let objectUrl: string | null = null;
+    setUrl(null);
+    setIsError(false);
+
+    const freshPath = `${path}?t=${Date.now()}`;
+    supabase.storage.from("stories").download(freshPath).then(({ data, error }) => {
+      if (cancelled) return;
+      if (error) {
+        setIsError(true);
+        return;
+      }
+      objectUrl = URL.createObjectURL(data);
+      setUrl(objectUrl);
+    });
+
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [path]);
+
+  return { url, isError, isLoading: !url && !isError };
 }
 
 export async function uploadToBucket(
