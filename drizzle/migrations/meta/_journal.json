@@ -71,6 +71,13 @@
       "when": 1795654080066,
       "tag": "0009_enable_realtime_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795654277316,
+      "tag": "0010_expand_realtime_notifications",
+      "breakpoints": true
     }
   ]
 }
