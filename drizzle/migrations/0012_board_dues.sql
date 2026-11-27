@@ -1,0 +1,2 @@
+ALTER TABLE public.transactions ADD COLUMN IF NOT EXISTS member_id uuid, ADD COLUMN IF NOT EXISTS periode text;
+CREATE UNIQUE INDEX IF NOT EXISTS transactions_board_dues_unique ON public.transactions (member_id, periode) WHERE member_id IS NOT NULL AND periode IS NOT NULL;

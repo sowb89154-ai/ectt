@@ -85,6 +85,13 @@
       "when": 1795777534461,
       "tag": "0011_stories_read_active_members",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795778313682,
+      "tag": "0012_board_dues",
+      "breakpoints": true
     }
   ]
 }

@@ -20,6 +20,7 @@ import { AccessDenied, RequireAuth } from "@/components/RequireAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BoardDues } from "@/components/BoardDues";
 import { fcfa, formatDate, usePermissions } from "@/lib/ectt";
 
 export const Route = createFileRoute("/finances")({
@@ -172,6 +173,8 @@ function Finances() {
           <p className="text-sm font-semibold">{fcfa(entrees - depenses)}</p>
         </div>
       </div>
+
+      <BoardDues canEdit={perms.canFinance} userId={perms.userId} />
 
       <ul className="space-y-2">
         {tx.map((t) => {

@@ -628,7 +628,9 @@ export type Database = {
           created_by: string | null
           description: string
           id: string
+          member_id: string | null
           montant: number
+          periode: string | null
           type: string
         }
         Insert: {
@@ -637,7 +639,9 @@ export type Database = {
           created_by?: string | null
           description?: string
           id?: string
+          member_id?: string | null
           montant?: number
+          periode?: string | null
           type?: string
         }
         Update: {
@@ -646,7 +650,9 @@ export type Database = {
           created_by?: string | null
           description?: string
           id?: string
+          member_id?: string | null
           montant?: number
+          periode?: string | null
           type?: string
         }
         Relationships: []
