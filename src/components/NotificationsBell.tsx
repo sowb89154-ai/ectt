@@ -117,10 +117,8 @@ export function NotificationsBell({ userId }: { userId: string | null }) {
   const openNotification = (notification: NotificationRow) => {
     if (!notification.lu) markRead.mutate(notification.id);
     setOpen(false);
-    const destination =
-      notification.link === "/annonces" || notification.link === "/messagerie"
-        ? notification.link
-        : null;
+    const allowed = ["/annonces", "/messagerie", "/stories", "/ressources", "/seances"] as const;
+    const destination = allowed.find((path) => path === notification.link) ?? null;
     if (destination) navigate({ to: destination });
   };
 
