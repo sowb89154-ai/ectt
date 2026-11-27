@@ -1,7 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDownRight, ArrowUpRight, Wallet } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Download, FileText, Upload, Wallet } from "lucide-react";
+import { parseTransactions, toCsv } from "@/lib/treasury-csv";
+import { buildTreasuryPdf } from "@/lib/treasury-pdf";
+
+function saveBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
 import { toast } from "sonner";
 import { AccessDenied, RequireAuth } from "@/components/RequireAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -76,6 +89,36 @@ function Finances() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const fileRef = useRef<HTMLInputElement>(null);
+  const importCsv = useMutation({
+    mutationFn: async (file: File) => {
+      if (file.size > 2 * 1024 * 1024) throw new Error("Fichier trop volumineux (2 Mo max).");
+      const { valid, errors } = parseTransactions(await file.text());
+      if (!valid.length) throw new Error(errors[0] ?? "Aucune ligne valide.");
+      if (!window.confirm(`Importer ${valid.length} opération(s) ?${errors.length ? ` ${errors.length} ligne(s) ignorée(s).` : ""}`)) return null;
+      const { error } = await supabase
+        .from("transactions")
+        .insert(valid.map((v) => ({ ...v, created_by: perms.userId })));
+      if (error) throw error;
+      return { ok: valid.length, skipped: errors.length };
+    },
+    onSuccess: (r) => {
+      if (!r) return;
+      toast.success(`${r.ok} opération(s) importée(s)${r.skipped ? `, ${r.skipped} ignorée(s)` : ""}`);
+      qc.invalidateQueries({ queryKey: ["transactions"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+    onSettled: () => { if (fileRef.current) fileRef.current.value = ""; },
+  });
+  const stamp = () => new Date().toISOString().slice(0, 10);
+  const exportPdf = async () => {
+    try {
+      saveBlob(await buildTreasuryPdf(tx), `rapport-tresorerie-${stamp()}.pdf`);
+    } catch {
+      toast.error("Impossible de générer le rapport PDF.");
+    }
+  };
+
   if (perms.loading) return <p className="text-sm text-muted-foreground">Chargement…</p>;
   if (!perms.canViewFinance)
     return (
@@ -90,6 +133,30 @@ function Finances() {
       <h1 className="flex items-center gap-2 text-2xl font-bold">
         <Wallet className="size-6 text-primary" /> Trésorerie
       </h1>
+
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" disabled={!tx.length}
+          onClick={() => saveBlob(new Blob([toCsv(tx)], { type: "text/csv;charset=utf-8" }), `tresorerie-${stamp()}.csv`)}>
+          <Download className="size-4" /> Exporter CSV
+        </Button>
+        <Button variant="outline" size="sm" disabled={!tx.length} onClick={exportPdf}>
+          <FileText className="size-4" /> Rapport PDF
+        </Button>
+        {perms.canFinance && (
+          <>
+            <Button variant="outline" size="sm" disabled={importCsv.isPending} onClick={() => fileRef.current?.click()}>
+              <Upload className="size-4" /> {importCsv.isPending ? "Import…" : "Importer CSV"}
+            </Button>
+            <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden"
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) importCsv.mutate(f); }} />
+          </>
+        )}
+      </div>
+      {perms.canFinance && (
+        <p className="text-xs text-muted-foreground">
+          Format CSV : date;type;categorie;description;montant (type = Entrée ou Dépense).
+        </p>
+      )}
 
       <div className="grid grid-cols-3 gap-3">
         <div className="surface-card p-4">
