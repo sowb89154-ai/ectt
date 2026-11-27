@@ -2,16 +2,16 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-/** Crée une URL signée (1h) pour un fichier d'un bucket privé. */
+/** Crée une URL signée courte (60 s) pour un fichier d'un bucket privé. */
 export function useSignedUrl(bucket: string, path: string | null | undefined) {
   return useQuery({
     queryKey: ["signed-url", bucket, path],
     enabled: !!path,
-    staleTime: 50 * 60 * 1000,
+    staleTime: 50 * 1000,
     queryFn: async () => {
       const { data, error } = await supabase.storage
         .from(bucket)
-        .createSignedUrl(path!, 3600);
+        .createSignedUrl(path!, 60);
       if (error) throw error;
       return data.signedUrl;
     },

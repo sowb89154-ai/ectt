@@ -78,6 +78,13 @@
       "when": 1795654277316,
       "tag": "0010_expand_realtime_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795777534461,
+      "tag": "0011_stories_read_active_members",
+      "breakpoints": true
     }
   ]
 }
