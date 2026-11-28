@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Persist dues analytics in an append-only event table; transaction triggers record payments and cancellations atomically so financial history survives cancellation.
+- Run in-app dues reminders with one monthly SQL job and a unique member/month ledger; retries must not send duplicate notifications.

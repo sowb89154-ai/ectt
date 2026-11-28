@@ -33,6 +33,8 @@ export const Route = createFileRoute("/finances")({
           "Suivi confidentiel de la caisse du English Club Thierry Togola : cotisations, dépenses et solde en FCFA.",
       },
       { property: "og:title", content: "Trésorerie — ECTT Club Connect" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Cotisations, dépenses et solde de la caisse du club.",
@@ -54,7 +56,7 @@ function Finances() {
   const [form, setForm] = useState({
     type: "Entrée",
     montant: "",
-    categorie: CATEGORIES[0]!,
+    categorie: "Cotisation",
     description: "",
   });
 
@@ -84,7 +86,7 @@ function Finances() {
     },
     onSuccess: () => {
       toast.success("Opération enregistrée");
-      setForm({ type: "Entrée", montant: "", categorie: CATEGORIES[0]!, description: "" });
+      setForm({ type: "Entrée", montant: "", categorie: "Cotisation", description: "" });
       qc.invalidateQueries({ queryKey: ["transactions"] });
     },
     onError: (e: Error) => toast.error(e.message),

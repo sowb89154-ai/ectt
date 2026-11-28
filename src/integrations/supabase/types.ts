@@ -121,6 +121,68 @@ export type Database = {
         }
         Relationships: []
       }
+      board_dues_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          event_type: string
+          id: string
+          member_id: string | null
+          montant: number
+          periode: string
+          transaction_id: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          event_type: string
+          id?: string
+          member_id?: string | null
+          montant?: number
+          periode: string
+          transaction_id?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          member_id?: string | null
+          montant?: number
+          periode?: string
+          transaction_id?: string | null
+        }
+        Relationships: []
+      }
+      board_dues_reminders: {
+        Row: {
+          created_at: string
+          id: string
+          member_id: string
+          periode: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          member_id: string
+          periode: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          member_id?: string
+          periode?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_dues_reminders_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       board_members: {
         Row: {
           active: boolean
@@ -719,7 +781,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      send_board_dues_reminders: { Args: never; Returns: number }
     }
     Enums: {
       app_role: "admin" | "bureau" | "membre" | "president"

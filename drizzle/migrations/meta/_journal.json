@@ -92,6 +92,13 @@
       "when": 1795778313682,
       "tag": "0012_board_dues",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795887850902,
+      "tag": "0013_board_dues_analytics_reminders",
+      "breakpoints": true
     }
   ]
 }
