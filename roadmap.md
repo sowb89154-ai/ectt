@@ -11,3 +11,5 @@
 - [ ] Envoyer un rappel mensuel aux membres actifs du bureau dont la cotisation est impayée.
 - [ ] Permettre l’annulation confirmée aux gestionnaires de trésorerie.
 - [ ] Tester les règles et les parcours réels.
+- [x] Historique consultable des paiements et annulations.
+- [x] Assistant IA de trésorerie (questions en langage naturel, résumé des retards).

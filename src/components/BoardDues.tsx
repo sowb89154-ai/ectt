@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { fcfa, fullName } from "@/lib/ectt";
 import { BOARD_DUES_AMOUNT, BOARD_DUES_CATEGORY, currentPeriod, periodLabel, duesMetrics } from "@/lib/board-dues";
+import { DuesAssistant, DuesHistory } from "@/components/DuesInsights";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 
 export function BoardDues({ canEdit, userId }: { canEdit: boolean; userId: string | null }) {
@@ -94,6 +95,7 @@ export function BoardDues({ canEdit, userId }: { canEdit: boolean; userId: strin
   const loading = boardLoading || paidLoading;
 
   return (
+    <>
     <section className="surface-card space-y-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-lg font-semibold"><Crown className="size-5 text-gold" /> Cotisations du bureau</h2>
@@ -149,5 +151,8 @@ export function BoardDues({ canEdit, userId }: { canEdit: boolean; userId: strin
         </AlertDialogContent>
       </AlertDialog>
     </section>
+    <DuesHistory periode={periode} />
+    <DuesAssistant periode={periode} />
+    </>
   );
 }
