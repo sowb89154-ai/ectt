@@ -1,21 +1,25 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-/** Crée une URL signée courte (60 s) pour un fichier d'un bucket privé. */
+/** Télécharge un fichier privé avec les droits actuels (aucun lien partageable). */
 export function useSignedUrl(bucket: string, path: string | null | undefined) {
-  return useQuery({
-    queryKey: ["signed-url", bucket, path],
-    enabled: !!path,
-    staleTime: 50 * 1000,
-    queryFn: async () => {
-      const { data, error } = await supabase.storage
-        .from(bucket)
-        .createSignedUrl(path!, 60);
-      if (error) throw error;
-      return data.signedUrl;
-    },
-  });
+  const [url, setUrl] = useState<string | null>(null);
+  const [isError, setIsError] = useState(false);
+  useEffect(() => {
+    if (!path) { setUrl(null); return; }
+    let cancelled = false;
+    let objectUrl: string | null = null;
+    setUrl(null);
+    setIsError(false);
+    supabase.storage.from(bucket).download(`${path}?t=${Date.now()}`).then(({ data, error }) => {
+      if (cancelled) return;
+      if (error || !data) { setIsError(true); return; }
+      objectUrl = URL.createObjectURL(data);
+      setUrl(objectUrl);
+    });
+    return () => { cancelled = true; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [bucket, path]);
+  return { data: url, isError, isLoading: !!path && !url && !isError };
 }
 
 /** Télécharge une story avec les droits actuels, sans lien signé réutilisable. */

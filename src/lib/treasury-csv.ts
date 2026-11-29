@@ -4,7 +4,9 @@ export type ParsedTx = { created_at?: string; type: string; categorie: string; d
 const HEADERS = ["date", "type", "categorie", "description", "montant"];
 
 const esc = (v: string | number) => {
-  const s = String(v);
+  let s = String(v);
+  // Neutralise les formules de tableur (=, +, -, @, tab, CR) dans les cellules texte.
+  if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 

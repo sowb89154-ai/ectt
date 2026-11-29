@@ -99,6 +99,13 @@
       "when": 1795887850902,
       "tag": "0013_board_dues_analytics_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795948120391,
+      "tag": "0014_block_self_dues_payment",
+      "breakpoints": true
     }
   ]
 }
