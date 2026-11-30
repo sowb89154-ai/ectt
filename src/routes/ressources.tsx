@@ -18,7 +18,7 @@ export const Route = createFileRoute("/ressources")({
       {
         name: "description",
         content:
-          "Bibliothèque du English Club Thierry Togola : grammaire, vocabulaire, audio et supports validés par la Direction.",
+          "Bibliothèque du English Club Thierry Togola : grammaire, vocabulaire, audio et supports validés par Pédagogique ou Direction.",
       },
       { property: "og:title", content: "Ressources pédagogiques — ECTT" },
       {
@@ -97,7 +97,11 @@ function Ressources() {
       }
     },
     onSuccess: () => {
-      toast.success("Ressource publiée");
+      toast.success(
+        perms.canTeach
+          ? "Ressource publiée"
+          : "Ressource proposée, en attente de validation",
+      );
       setForm({ titre: "", categorie: CATEGORIES[0]!, format: FORMATS[0]!, url: "", description: "" });
       setFile(null);
       setFileInputKey((key) => key + 1);
@@ -185,9 +189,16 @@ function Ressources() {
         )}
       </div>
 
-      {perms.canTeach && (
+      {perms.canProposeResources && (
         <section className="surface-card space-y-3 p-5">
-          <h2 className="text-lg font-semibold">Publier une ressource</h2>
+          <h2 className="text-lg font-semibold">
+            {perms.canTeach ? "Publier une ressource" : "Proposer une ressource"}
+          </h2>
+          {!perms.canTeach && (
+            <p className="text-sm text-muted-foreground">
+              Votre proposition sera visible par tous après validation par Pédagogique ou Direction.
+            </p>
+          )}
           <Input
             placeholder="Titre"
             value={form.titre}
@@ -244,7 +255,13 @@ function Ressources() {
             onClick={() => add.mutate()}
             disabled={!form.titre.trim() || (!form.url.trim() && !file) || add.isPending}
           >
-            {add.isPending ? "Publication…" : "Publier"}
+            {add.isPending
+              ? perms.canTeach
+                ? "Publication…"
+                : "Envoi…"
+              : perms.canTeach
+                ? "Publier"
+                : "Proposer"}
           </Button>
         </section>
       )}

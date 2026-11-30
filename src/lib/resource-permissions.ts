@@ -1,6 +1,11 @@
 const PEDAGOGIE = "Pédagogique";
 const DIRECTION = "Direction & Stratégie";
 
+/** Tout membre actif peut proposer une ressource, qui reste en attente par défaut. */
+export function canProposeResources(active: boolean) {
+  return active;
+}
+
 /** Le pôle Pédagogique publie sans validation ; le président conserve tous les droits. */
 export function canPublishResourcesDirectly(
   department: string | null,

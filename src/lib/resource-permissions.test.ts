@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  canProposeResources,
   canPublishResourcesDirectly,
   canValidateResources,
 } from "./resource-permissions";
 
 describe("droits des ressources", () => {
+  it("autorise uniquement les membres actifs à proposer une ressource", () => {
+    expect(canProposeResources(true)).toBe(true);
+    expect(canProposeResources(false)).toBe(false);
+  });
+
   it("publie directement uniquement pour Pédagogique et le président", () => {
     expect(canPublishResourcesDirectly("Pédagogique", false)).toBe(true);
     expect(canPublishResourcesDirectly(null, true)).toBe(true);

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  canProposeResources,
   canPublishResourcesDirectly,
   canValidateResources as hasResourceValidationAccess,
 } from "@/lib/resource-permissions";
@@ -118,6 +119,7 @@ export function usePermissions() {
     canViewFinance: inDept(ADMINISTRATION) || inDept(DIRECTION),
     canSuperviseFinance: inDept(DIRECTION),
     canAnnounce: inDept(COMMUNICATION) || inDept(DIRECTION),
+    canProposeResources: canProposeResources(profile?.active ?? false),
     canTeach: canPublishResourcesDirectly(dept, isPresident),
     canManagePoints: inDept(PEDAGOGIE) || inDept(DIRECTION),
     canManageResources: canPublishResourcesDirectly(dept, isPresident),

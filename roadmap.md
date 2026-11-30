@@ -2,7 +2,9 @@
 
 - [x] Publier directement les ressources ajoutées par le pôle Pédagogique.
 - [x] Autoriser le pôle Pédagogique à valider les ressources proposées par les autres membres.
-- [x] Vérifier les droits et le parcours dans l’application.
+- [x] Permettre à tout membre actif de proposer une ressource en attente de validation.
+- [x] Permettre à l’auteur de retrouver sa proposition en attente, avec ses fichiers.
+- [x] Vérifier les parcours d’un membre ordinaire et de Pédagogique, puis nettoyer les essais.
 
 # Suppression des membres et messagerie en temps réel
 
