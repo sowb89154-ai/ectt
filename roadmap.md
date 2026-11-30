@@ -1,3 +1,9 @@
+# Correctifs de sécurité sélectionnés
+
+- [x] Empêcher le président de modifier directement son propre total de points.
+- [x] Réserver la lecture des messages aux membres actifs.
+- [x] Tester les deux blocages sans modifier durablement les données.
+
 # Publication et validation des ressources
 
 - [x] Publier directement les ressources ajoutées par le pôle Pédagogique.

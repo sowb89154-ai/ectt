@@ -127,6 +127,13 @@
       "when": 1796053042728,
       "tag": "0017_allow_all_members_resource_proposals",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796053380240,
+      "tag": "0018_lock_president_points_and_active_message_reads",
+      "breakpoints": true
     }
   ]
 }
