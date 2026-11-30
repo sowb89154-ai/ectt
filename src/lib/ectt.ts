@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  canPublishResourcesDirectly,
+  canValidateResources as hasResourceValidationAccess,
+} from "@/lib/resource-permissions";
 
 export const DIRECTION = "Direction & Stratégie";
 export const PEDAGOGIE = "Pédagogique";
@@ -114,10 +118,10 @@ export function usePermissions() {
     canViewFinance: inDept(ADMINISTRATION) || inDept(DIRECTION),
     canSuperviseFinance: inDept(DIRECTION),
     canAnnounce: inDept(COMMUNICATION) || inDept(DIRECTION),
-    canTeach: inDept(PEDAGOGIE),
+    canTeach: canPublishResourcesDirectly(dept, isPresident),
     canManagePoints: inDept(PEDAGOGIE) || inDept(DIRECTION),
-    canManageResources: inDept(PEDAGOGIE),
-    canValidateResources: inDept(DIRECTION),
+    canManageResources: canPublishResourcesDirectly(dept, isPresident),
+    canValidateResources: hasResourceValidationAccess(dept, isPresident),
     canAudit: isPresident,
     loading: loading || p1 || p2,
   };

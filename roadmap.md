@@ -1,3 +1,9 @@
+# Publication et validation des ressources
+
+- [x] Publier directement les ressources ajoutées par le pôle Pédagogique.
+- [x] Autoriser le pôle Pédagogique à valider les ressources proposées par les autres membres.
+- [x] Vérifier les droits et le parcours dans l’application.
+
 # Suppression des membres et messagerie en temps réel
 
 - [x] Permettre au président de supprimer définitivement un autre membre avec confirmation.

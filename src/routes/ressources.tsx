@@ -84,6 +84,7 @@ function Ressources() {
           ...form,
           url: form.url.trim(),
           created_by: perms.userId,
+          validated: perms.canTeach,
           attachment_path: attachmentPath,
           attachment_name: file?.name ?? null,
           attachment_type: file?.type || null,
@@ -96,7 +97,7 @@ function Ressources() {
       }
     },
     onSuccess: () => {
-      toast.success("Ressource proposée, en attente de validation");
+      toast.success("Ressource publiée");
       setForm({ titre: "", categorie: CATEGORIES[0]!, format: FORMATS[0]!, url: "", description: "" });
       setFile(null);
       setFileInputKey((key) => key + 1);
@@ -186,7 +187,7 @@ function Ressources() {
 
       {perms.canTeach && (
         <section className="surface-card space-y-3 p-5">
-          <h2 className="text-lg font-semibold">Ajouter une ressource</h2>
+          <h2 className="text-lg font-semibold">Publier une ressource</h2>
           <Input
             placeholder="Titre"
             value={form.titre}
@@ -243,7 +244,7 @@ function Ressources() {
             onClick={() => add.mutate()}
             disabled={!form.titre.trim() || (!form.url.trim() && !file) || add.isPending}
           >
-            {add.isPending ? "Envoi…" : "Proposer"}
+            {add.isPending ? "Publication…" : "Publier"}
           </Button>
         </section>
       )}
