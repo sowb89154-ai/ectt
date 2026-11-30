@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, MessagesSquare, Paperclip, Send, X } from "lucide-react";
 import { toast } from "sonner";
@@ -11,6 +11,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { usePermissions, fullName, type Profile } from "@/lib/ectt";
 import { useSignedUrl, uploadToBucket, isAudio, isVideo } from "@/lib/media";
+import {
+  isMessageForChannel,
+  type MessageChannel,
+  type RealtimeMessage,
+} from "@/lib/message-realtime";
 
 export const Route = createFileRoute("/messagerie")({
   head: () => ({
@@ -38,12 +43,8 @@ export const Route = createFileRoute("/messagerie")({
   ),
 });
 
-type Channel = "general" | "prive" | "pole" | "bureau";
-
-type MessageRow = {
+type MessageRow = RealtimeMessage & {
   id: string;
-  sender_id: string;
-  recipient_id: string | null;
   contenu: string;
   media_url: string | null;
   created_at: string;
@@ -74,7 +75,7 @@ function Attachment({ path }: { path: string }) {
 function Messagerie() {
   const perms = usePermissions();
   const qc = useQueryClient();
-  const [channel, setChannel] = useState<Channel>("general");
+  const [channel, setChannel] = useState<MessageChannel>("general");
   const [peer, setPeer] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [text, setText] = useState("");
@@ -95,13 +96,22 @@ function Messagerie() {
       m.id !== perms.userId && fullName(m).toLowerCase().includes(search.toLowerCase()),
   );
 
+  const departmentId = perms.profile?.department_id ?? null;
+  const messageQueryKey = useMemo(
+    () => ["messages", channel, peer, perms.userId, departmentId] as const,
+    [channel, departmentId, peer, perms.userId],
+  );
+
   const {
     data: messages = [],
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ["messages", channel, peer, perms.userId],
-    enabled: !!perms.userId && (channel !== "prive" || !!peer),
+    queryKey: messageQueryKey,
+    enabled:
+      !!perms.userId &&
+      (channel !== "prive" || !!peer) &&
+      (channel !== "pole" || !!departmentId),
     queryFn: async () => {
       if (channel === "prive") {
         const { data, error } = await supabase
@@ -120,10 +130,8 @@ function Messagerie() {
         .select("*")
         .is("recipient_id", null)
         .eq("board_only", channel === "bureau");
-      q =
-        channel === "general"
-          ? q.is("department_id", null)
-          : q.not("department_id", "is", null);
+      if (channel === "general") q = q.is("department_id", null);
+      else if (channel === "pole") q = q.eq("department_id", departmentId!);
       const { data, error } = await q
         .order("created_at", { ascending: true })
         .limit(200);
@@ -131,6 +139,60 @@ function Messagerie() {
       return data as MessageRow[];
     },
   });
+
+  useEffect(() => {
+    const userId = perms.userId;
+    if (!userId || (channel === "prive" && !peer) || (channel === "pole" && !departmentId)) {
+      return;
+    }
+
+    let refreshTimer: number | undefined;
+    let subscribedOnce = false;
+    const refresh = () => {
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        qc.invalidateQueries({ queryKey: messageQueryKey });
+      }, 100);
+    };
+    const filter =
+      channel === "prive"
+        ? `recipient_id=eq.${userId}`
+        : channel === "pole"
+          ? `department_id=eq.${departmentId}`
+          : channel === "bureau"
+            ? "board_only=eq.true"
+            : "department_id=is.null";
+
+    const realtime = supabase
+      .channel(`messages-${channel}-${userId}-${Math.random().toString(36).slice(2)}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages", filter },
+        (payload) => {
+          const message = payload.new as RealtimeMessage;
+          if (
+            isMessageForChannel(message, {
+              channel,
+              userId,
+              peerId: peer,
+              departmentId,
+            })
+          ) {
+            refresh();
+          }
+        },
+      )
+      .subscribe((status) => {
+        if (status !== "SUBSCRIBED") return;
+        if (subscribedOnce) refresh();
+        subscribedOnce = true;
+      });
+
+    return () => {
+      window.clearTimeout(refreshTimer);
+      supabase.removeChannel(realtime);
+    };
+  }, [channel, departmentId, peer, perms.userId, qc, messageQueryKey]);
 
   const send = useMutation({
     mutationFn: async () => {
@@ -166,7 +228,7 @@ function Messagerie() {
 
   const peerProfile = members.find((m) => m.id === peer);
 
-  const tabs: { key: Channel; label: string; show: boolean }[] = [
+  const tabs: { key: MessageChannel; label: string; show: boolean }[] = [
     { key: "general", label: "Tous les membres", show: true },
     { key: "prive", label: "Privé", show: true },
     { key: "pole", label: "Mon pôle", show: true },

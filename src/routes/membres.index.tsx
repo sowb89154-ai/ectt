@@ -1,10 +1,23 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Crown, Pencil, Search, UserMinus, UserPlus, X } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { Crown, Pencil, Search, Trash2, UserMinus, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { permanentlyDeleteMember } from "@/lib/members.functions";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -42,6 +55,7 @@ export const Route = createFileRoute("/membres/")({
 function Membres() {
   const perms = usePermissions();
   const qc = useQueryClient();
+  const deleteMember = useServerFn(permanentlyDeleteMember);
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const { data: departments = [] } = useDepartments();
@@ -184,6 +198,16 @@ function Membres() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const remove = useMutation({
+    mutationFn: (memberId: string) => deleteMember({ data: { memberId } }),
+    onSuccess: () => {
+      toast.success("Membre supprimé définitivement");
+      invalidate();
+      qc.invalidateQueries({ queryKey: ["members"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const filtered = members.filter((m) =>
     `${m.prenom} ${m.nom} ${m.pole}`.toLowerCase().includes(q.toLowerCase()),
   );
@@ -193,8 +217,8 @@ function Membres() {
       <h1 className="text-2xl font-bold">Membres</h1>
       {perms.canManageBoard && (
         <p className="text-xs text-muted-foreground">
-          En tant que président, vous pouvez modifier une fiche, ajouter ou retirer un
-          membre du bureau, et désactiver un compte.
+          En tant que président, vous pouvez modifier une fiche, gérer le bureau,
+          désactiver un compte ou supprimer définitivement un membre.
         </p>
       )}
       <div className="relative">
@@ -290,6 +314,43 @@ function Membres() {
                       {m.active ? "Retirer du club" : "Réintégrer"}
                     </Button>
                   )}
+                  {m.id !== perms.userId &&
+                    !roles.some((role) => role === "president" || role === "admin") && (
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-destructive"
+                            disabled={remove.isPending}
+                          >
+                            <Trash2 className="size-4" />
+                            Supprimer
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>
+                              Supprimer définitivement {fullName(m)} ?
+                            </AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Cette action est irréversible. Le compte, ses messages, ses stories
+                              et ses fichiers personnels seront supprimés. L’historique financier
+                              nécessaire à la trésorerie sera conservé.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Annuler</AlertDialogCancel>
+                            <AlertDialogAction
+                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              onClick={() => remove.mutate(m.id)}
+                            >
+                              Supprimer définitivement
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    )}
                 </div>
               )}
 
