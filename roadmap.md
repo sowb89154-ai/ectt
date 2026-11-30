@@ -1,3 +1,9 @@
+# Gestion des membres par les secrétaires généraux
+
+- [ ] Autoriser les secrétaires généraux à modifier ou supprimer un membre et à l’ajouter au bureau.
+- [ ] Interdire toute modification, suppression ou nomination touchant le président et le vice-président.
+- [ ] Vérifier ces droits côté interface, serveur et base de données.
+
 # Correctifs de sécurité sélectionnés
 
 - [x] Empêcher le président de modifier directement son propre total de points.

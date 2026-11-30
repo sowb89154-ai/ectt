@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { isGeneralSecretaryFonction } from "@/lib/member-deletion";
 import {
   canProposeResources,
   canPublishResourcesDirectly,

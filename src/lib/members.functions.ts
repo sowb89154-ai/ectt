@@ -1,7 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { canPermanentlyDeleteMember } from "@/lib/member-deletion";
+import {
+  canPermanentlyDeleteMember,
+  isGeneralSecretaryFonction,
+} from "@/lib/member-deletion";
 
 const STORAGE_BUCKETS = ["avatars", "stories", "messages", "announcements", "resources"] as const;
 
