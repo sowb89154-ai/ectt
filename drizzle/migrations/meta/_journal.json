@@ -155,6 +155,13 @@
       "when": 1796116231839,
       "tag": "0021_board_attendance_and_own_dues_status",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796117382161,
+      "tag": "0022_require_active_member_for_session_creation",
+      "breakpoints": true
     }
   ]
 }

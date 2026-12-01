@@ -12,6 +12,9 @@
 
 # Correctifs de sécurité sélectionnés
 
+- [x] Empêcher un membre désactivé de créer une séance, sans modifier les autres droits.
+- [x] Tester le blocage et le fonctionnement normal des membres actifs.
+
 - [x] Empêcher un président désactivé de réactiver son propre compte.
 - [x] Retirer immédiatement les droits d’écriture sur les présences aux membres désactivés.
 - [x] Tester les deux blocages sans modifier durablement les données.
