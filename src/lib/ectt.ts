@@ -104,6 +104,8 @@ export function usePermissions() {
     departments?.find((d) => d.id === profile?.department_id)?.nom ?? null;
   const isPresident = !!roles?.some((r) => r === "president" || r === "admin");
   const isBoard = isPresident || !!roles?.some((r) => r === "bureau");
+  const isGeneralSecretary =
+    isBoard && !!profile?.active && isGeneralSecretaryFonction(profile.fonction);
   const inDept = (name: string) => isPresident || dept === name;
 
   return {
@@ -113,6 +115,7 @@ export function usePermissions() {
     roles: roles ?? [],
     isPresident,
     isBoard,
+    isGeneralSecretary,
     inDept,
     canManageBoard: isPresident,
     canManagePoles: isPresident,

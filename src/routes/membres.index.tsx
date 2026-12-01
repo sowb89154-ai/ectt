@@ -18,6 +18,11 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { permanentlyDeleteMember } from "@/lib/members.functions";
+import {
+  canPermanentlyDeleteMember,
+  canSecretaryManageMember,
+  isProtectedLeadership,
+} from "@/lib/member-deletion";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -99,6 +104,23 @@ function Membres() {
       fonction: string;
       department_id: string;
     }) => {
+      const target = members.find((member) => member.id === p.id);
+      if (perms.isGeneralSecretary && !perms.isPresident) {
+        if (
+          !target ||
+          !canSecretaryManageMember({
+            actorId: perms.userId ?? "",
+            targetId: p.id,
+            targetRoles: rolesOf(p.id),
+            targetFonctions: [target.fonction],
+          })
+        ) {
+          throw new Error("Vous ne pouvez pas modifier ce compte.");
+        }
+        if (isProtectedLeadership([], [p.fonction])) {
+          throw new Error("Vous ne pouvez pas attribuer une fonction de présidence.");
+        }
+      }
       const pole =
         departments.find((d) => d.id === p.department_id)?.nom ?? "Sans pôle";
       const { error } = await supabase
@@ -128,7 +150,20 @@ function Membres() {
 
   const toggleBoard = useMutation({
     mutationFn: async (m: Profile) => {
-      const isBoardMember = rolesOf(m.id).includes("bureau");
+      const isBoardMember = m.is_board || rolesOf(m.id).includes("bureau");
+      if (perms.isGeneralSecretary && !perms.isPresident) {
+        if (
+          isBoardMember ||
+          !canSecretaryManageMember({
+            actorId: perms.userId ?? "",
+            targetId: m.id,
+            targetRoles: rolesOf(m.id),
+            targetFonctions: [m.fonction],
+          })
+        ) {
+          throw new Error("Vous pouvez uniquement ajouter un membre ordinaire au bureau.");
+        }
+      }
       if (isBoardMember) {
         const { error } = await supabase
           .from("user_roles")
@@ -221,6 +256,12 @@ function Membres() {
           désactiver un compte ou supprimer définitivement un membre.
         </p>
       )}
+      {!perms.canManageBoard && perms.isGeneralSecretary && (
+        <p className="text-xs text-muted-foreground">
+          Vous pouvez modifier un membre, l’ajouter au bureau ou le supprimer
+          définitivement. Le président et la vice-présidente restent protégés.
+        </p>
+      )}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -243,6 +284,23 @@ function Membres() {
           const roles = rolesOf(m.id);
           const inBoard =
             m.is_board || roles.includes("bureau") || roles.includes("president");
+          const secretaryCanManage =
+            perms.isGeneralSecretary &&
+            canSecretaryManageMember({
+              actorId: perms.userId ?? "",
+              targetId: m.id,
+              targetRoles: roles,
+              targetFonctions: [m.fonction],
+            });
+          const canManage = perms.canManageBoard || secretaryCanManage;
+          const canDelete = canPermanentlyDeleteMember({
+            isPresident: perms.isPresident,
+            isGeneralSecretary: perms.isGeneralSecretary,
+            actorId: perms.userId ?? "",
+            targetId: m.id,
+            targetRoles: roles,
+            targetFonctions: [m.fonction],
+          });
           return (
             <li key={m.id} className="surface-card p-3">
               <Link
@@ -274,7 +332,7 @@ function Membres() {
                 )}
               </Link>
 
-              {perms.canManageBoard && (
+              {canManage && (
                 <div className="mt-2 flex flex-wrap gap-2 border-t border-border pt-2">
                   <Button
                     variant="ghost"
@@ -288,22 +346,23 @@ function Membres() {
                     )}
                     {editing === m.id ? "Fermer" : "Modifier"}
                   </Button>
-                  {!roles.includes("president") && (
+                  {((perms.canManageBoard && !roles.includes("president")) ||
+                    (secretaryCanManage && !inBoard)) && (
                     <Button
                       variant="ghost"
                       size="sm"
                       disabled={toggleBoard.isPending}
                       onClick={() => toggleBoard.mutate(m)}
                     >
-                      {roles.includes("bureau") ? (
+                      {inBoard ? (
                         <UserMinus className="size-4" />
                       ) : (
                         <UserPlus className="size-4" />
                       )}
-                      {roles.includes("bureau") ? "Retirer du bureau" : "Ajouter au bureau"}
+                      {inBoard ? "Retirer du bureau" : "Ajouter au bureau"}
                     </Button>
                   )}
-                  {m.id !== perms.userId && (
+                  {perms.canManageBoard && m.id !== perms.userId && (
                     <Button
                       variant="ghost"
                       size="sm"
@@ -314,51 +373,51 @@ function Membres() {
                       {m.active ? "Retirer du club" : "Réintégrer"}
                     </Button>
                   )}
-                  {m.id !== perms.userId &&
-                    !roles.some((role) => role === "president" || role === "admin") && (
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="text-destructive"
-                            disabled={remove.isPending}
+                  {canDelete && (
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive"
+                          disabled={remove.isPending}
+                        >
+                          <Trash2 className="size-4" />
+                          Supprimer
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>
+                            Supprimer définitivement {fullName(m)} ?
+                          </AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Cette action est irréversible. Le compte, ses messages, ses stories
+                            et ses fichiers personnels seront supprimés. L’historique financier
+                            nécessaire à la trésorerie sera conservé.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Annuler</AlertDialogCancel>
+                          <AlertDialogAction
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            onClick={() => remove.mutate(m.id)}
                           >
-                            <Trash2 className="size-4" />
-                            Supprimer
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>
-                              Supprimer définitivement {fullName(m)} ?
-                            </AlertDialogTitle>
-                            <AlertDialogDescription>
-                              Cette action est irréversible. Le compte, ses messages, ses stories
-                              et ses fichiers personnels seront supprimés. L’historique financier
-                              nécessaire à la trésorerie sera conservé.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Annuler</AlertDialogCancel>
-                            <AlertDialogAction
-                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                              onClick={() => remove.mutate(m.id)}
-                            >
-                              Supprimer définitivement
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    )}
+                            Supprimer définitivement
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  )}
                 </div>
               )}
 
-              {perms.canManageBoard && editing === m.id && (
+              {canManage && editing === m.id && (
                 <EditMember
                   member={m}
                   departments={departments}
                   pending={save.isPending}
+                  restrictLeadership={perms.isGeneralSecretary && !perms.isPresident}
                   onSave={(v) => save.mutate({ id: m.id, ...v })}
                 />
               )}
@@ -377,11 +436,13 @@ function EditMember({
   member,
   departments,
   pending,
+  restrictLeadership,
   onSave,
 }: {
   member: Profile;
   departments: { id: string; nom: string }[];
   pending: boolean;
+  restrictLeadership: boolean;
   onSave: (v: {
     prenom: string;
     nom: string;
@@ -395,6 +456,8 @@ function EditMember({
     fonction: member.fonction ?? "",
     department_id: member.department_id ?? "",
   });
+  const assignsLeadership =
+    restrictLeadership && isProtectedLeadership([], [form.fonction]);
 
   return (
     <div className="mt-2 space-y-2 rounded-xl border border-border p-3">
@@ -427,9 +490,16 @@ function EditMember({
           ))}
         </select>
       </div>
+      {assignsLeadership && (
+        <p className="text-xs text-destructive">
+          Le secrétariat général ne peut pas attribuer une fonction de présidence.
+        </p>
+      )}
       <Button
         size="sm"
-        disabled={pending || !form.prenom.trim() || !form.nom.trim()}
+        disabled={
+          pending || !form.prenom.trim() || !form.nom.trim() || assignsLeadership
+        }
         onClick={() => onSave(form)}
       >
         Enregistrer

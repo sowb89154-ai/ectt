@@ -123,4 +123,30 @@ describe("suppression définitive d'un membre", () => {
       }),
     ).toBe(false);
   });
+
+  it("empêche un secrétaire général de supprimer le président", () => {
+    expect(
+      canPermanentlyDeleteMember({
+        isPresident: false,
+        isGeneralSecretary: true,
+        actorId: "secretary-id",
+        targetId: "president-id",
+        targetRoles: ["president", "bureau"],
+        targetFonctions: ["Président"],
+      }),
+    ).toBe(false);
+  });
+
+  it("empêche un secrétaire général de supprimer son propre compte", () => {
+    expect(
+      canPermanentlyDeleteMember({
+        isPresident: false,
+        isGeneralSecretary: true,
+        actorId: "secretary-id",
+        targetId: "secretary-id",
+        targetRoles: ["bureau"],
+        targetFonctions: ["Secrétaire général"],
+      }),
+    ).toBe(false);
+  });
 });
