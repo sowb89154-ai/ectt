@@ -141,6 +141,13 @@
       "when": 1796072490863,
       "tag": "0019_secretary_general_member_management",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796085225662,
+      "tag": "0020_lock_self_reactivation_and_inactive_attendance",
+      "breakpoints": true
     }
   ]
 }

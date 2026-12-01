@@ -6,6 +6,9 @@
 
 # Correctifs de sécurité sélectionnés
 
+- [x] Empêcher un président désactivé de réactiver son propre compte.
+- [x] Retirer immédiatement les droits d’écriture sur les présences aux membres désactivés.
+- [x] Tester les deux blocages sans modifier durablement les données.
 - [x] Empêcher le président de modifier directement son propre total de points.
 - [x] Réserver la lecture des messages aux membres actifs.
 - [x] Tester les deux blocages sans modifier durablement les données.

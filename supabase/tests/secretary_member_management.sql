@@ -41,6 +41,27 @@ BEGIN
   WHERE p.id <> president_id AND private.is_protected_leadership(p.id)
   LIMIT 1;
 
+  -- Si tous les comptes sont au bureau, prépare temporairement un membre ordinaire.
+  -- La fin du test annule également ce retrait de rôle et de fiche bureau.
+  IF target IS NULL THEN
+    SELECT p.id INTO target
+    FROM public.profiles p
+    WHERE p.active
+      AND p.id <> secretary
+      AND NOT private.is_protected_leadership(p.id)
+      AND NOT private.is_general_secretary(p.id)
+      AND NOT EXISTS (
+        SELECT 1 FROM public.user_roles ur
+        WHERE ur.user_id = p.id AND ur.role IN ('president', 'admin')
+      )
+    LIMIT 1;
+
+    IF target IS NOT NULL THEN
+      DELETE FROM public.board_members WHERE user_id = target;
+      DELETE FROM public.user_roles WHERE user_id = target AND role = 'bureau';
+    END IF;
+  END IF;
+
   IF secretary IS NULL OR target IS NULL OR president_id IS NULL OR vice_id IS NULL THEN
     RAISE EXCEPTION 'SETUP FAILED: missing secretary, ordinary member, president or vice-president';
   END IF;
