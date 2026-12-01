@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Award, CalendarCheck, Coins, Trophy, Users } from "lucide-react";
 import { RequireAuth } from "@/components/RequireAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { BOARD_DUES_AMOUNT, BOARD_DUES_CATEGORY, boardDuesStatus } from "@/lib/board-dues";
 import {
   fcfa,
   formatDate,
@@ -19,13 +20,15 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Suivez vos points, vos présences, la caisse du club et les dernières annonces du English Club Thierry Togola.",
+          "Suivez vos points, vos présences, vos cotisations et les dernières annonces du English Club Thierry Togola.",
       },
       { property: "og:title", content: "Tableau de bord — ECTT Club Connect" },
       {
         property: "og:description",
         content: "L'espace membre du English Club Thierry Togola.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (
@@ -65,6 +68,24 @@ function Dashboard() {
     },
   });
 
+  const { data: paidDues = [], isPending: duesLoading, error: duesError } = useQuery({
+    queryKey: ["my-board-dues", userId],
+    enabled: !!userId && profile?.is_board === true,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("transactions")
+        .select("periode")
+        .eq("member_id", userId!)
+        .eq("categorie", BOARD_DUES_CATEGORY)
+        .eq("type", "Entrée");
+      if (error) throw error;
+      return (data ?? [])
+        .map((payment) => payment.periode)
+        .filter((periode): periode is string => !!periode);
+    },
+  });
+  const duesSummary = boardDuesStatus(paidDues);
+
   return (
     <div className="space-y-6">
       <section className="hero-gradient rounded-3xl p-5 text-primary-foreground shadow-[var(--shadow-raise)]">
@@ -83,7 +104,7 @@ function Dashboard() {
               </span>
             </>
           )}
-        <span className="rounded-full bg-white/15 px-3 py-1">
+          <span className="rounded-full bg-white/15 px-3 py-1">
             {perms.dept ? `Pôle ${perms.dept}` : profile?.fonction || "Membre"}
           </span>
         </div>
@@ -94,11 +115,45 @@ function Dashboard() {
         {perms.canViewFinance && (
           <StatCard icon={Coins} label="Solde caisse" value={fcfa(stats?.solde ?? 0)} />
         )}
-        <StatCard icon={CalendarCheck} label="Mes présences" value={String(stats?.presences ?? 0)} />
         {!profile?.is_board && (
-          <StatCard icon={Award} label="Mon badge" value={profile?.badge ?? "Bronze"} />
+          <>
+            <StatCard icon={CalendarCheck} label="Mes présences" value={String(stats?.presences ?? 0)} />
+            <StatCard icon={Award} label="Mon badge" value={profile?.badge ?? "Bronze"} />
+          </>
         )}
       </section>
+
+      {profile?.is_board && (
+        <section className="surface-card space-y-4 p-5" aria-label="Mon statut de cotisation">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="flex items-center gap-2 text-lg font-semibold">
+                <Coins className="size-5 text-gold" /> Ma cotisation du bureau
+              </h2>
+              <p className="mt-1 text-xs text-muted-foreground">{fcfa(BOARD_DUES_AMOUNT)} par mois · dettes comptées depuis le premier paiement</p>
+            </div>
+            {!duesLoading && !duesError && (
+              <span className={`rounded-full px-3 py-1 text-sm font-semibold ${duesSummary.upToDate ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>
+                {duesSummary.upToDate ? "À jour" : `${duesSummary.debts} mois impayé${duesSummary.debts > 1 ? "s" : ""}`}
+              </span>
+            )}
+          </div>
+          {duesLoading && <p className="text-sm text-muted-foreground">Chargement de votre statut…</p>}
+          {duesError && <p role="alert" className="text-sm text-destructive">Votre statut de cotisation est momentanément indisponible.</p>}
+          {!duesLoading && !duesError && (
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-xl bg-muted p-3">
+                <p className="text-xs text-muted-foreground">Dettes</p>
+                <p className="mt-1 text-lg font-semibold">{duesSummary.debts} mois</p>
+              </div>
+              <div className="rounded-xl bg-muted p-3">
+                <p className="text-xs text-muted-foreground">Payés en avance</p>
+                <p className="mt-1 text-lg font-semibold">{duesSummary.advance} mois</p>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       <section className="surface-card p-5">
         <h2 className="flex items-center gap-2 text-lg font-semibold">

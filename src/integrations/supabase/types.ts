@@ -26,6 +26,7 @@ export type Database = {
           published_by: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           attachment_name?: string | null
@@ -60,6 +61,7 @@ export type Database = {
           session_id: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -99,6 +101,7 @@ export type Database = {
           old_value: string | null
           target: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -132,6 +135,7 @@ export type Database = {
           periode: string
           transaction_id: string | null
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
@@ -161,6 +165,7 @@ export type Database = {
           member_id: string
           periode: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -198,6 +203,7 @@ export type Database = {
           telephone: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -243,6 +249,7 @@ export type Database = {
           nom: string
           votes: number
         }
+        ComputedFields: never
         Insert: {
           election_id: string
           id?: string
@@ -271,17 +278,18 @@ export type Database = {
           created_at: string
           description: string
           id: string
-          liens_externes: Json
+          liens_externes: NonNullable<Json>
           nom: string
           objectifs: string
           responsable_id: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
           description?: string
           id?: string
-          liens_externes?: Json
+          liens_externes?: NonNullable<Json>
           nom: string
           objectifs?: string
           responsable_id?: string | null
@@ -291,7 +299,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
-          liens_externes?: Json
+          liens_externes?: NonNullable<Json>
           nom?: string
           objectifs?: string
           responsable_id?: string | null
@@ -305,6 +313,7 @@ export type Database = {
           id: string
           titre: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -326,6 +335,7 @@ export type Database = {
           message_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -359,6 +369,7 @@ export type Database = {
           recipient_id: string | null
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           board_only?: boolean
           contenu: string
@@ -399,6 +410,7 @@ export type Database = {
           titre: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           contenu?: string
           created_at?: string
@@ -428,6 +440,7 @@ export type Database = {
           points: number
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -453,6 +466,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           email?: string
           telephone?: string
@@ -482,6 +496,7 @@ export type Database = {
           pole: string
           prenom: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           badge?: string
@@ -535,6 +550,7 @@ export type Database = {
           url: string
           validated: boolean
         }
+        ComputedFields: never
         Insert: {
           attachment_name?: string | null
           attachment_path?: string | null
@@ -575,6 +591,7 @@ export type Database = {
           session_date: string
           titre: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -604,6 +621,7 @@ export type Database = {
           media_url: string | null
           texte: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           created_at?: string
@@ -630,6 +648,7 @@ export type Database = {
           id: string
           story_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           contenu: string
@@ -661,6 +680,7 @@ export type Database = {
           story_id: string
           viewer_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -695,6 +715,7 @@ export type Database = {
           periode: string | null
           type: string
         }
+        ComputedFields: never
         Insert: {
           categorie?: string
           created_at?: string
@@ -725,6 +746,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -745,6 +767,7 @@ export type Database = {
           id: string
           voter_id: string
         }
+        ComputedFields: never
         Insert: {
           candidate_id: string
           created_at?: string
@@ -781,7 +804,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      send_board_dues_reminders: { Args: never; Returns: number }
+      send_board_dues_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
     }
     Enums: {
       app_role: "admin" | "bureau" | "membre" | "president"

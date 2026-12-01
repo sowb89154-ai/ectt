@@ -23,6 +23,8 @@ export const Route = createFileRoute("/seances")({
         property: "og:description",
         content: "Séances hebdomadaires et points de participation du club.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (
@@ -64,6 +66,7 @@ function Seances() {
         .from("profiles")
         .select("id, prenom, nom")
         .eq("active", true)
+        .eq("is_board", false)
         .order("nom");
       if (error) throw error;
       return data;
@@ -72,7 +75,7 @@ function Seances() {
 
   const { data: myAttendance = [] } = useQuery({
     queryKey: ["my-attendance", perms.userId],
-    enabled: !!perms.userId,
+    enabled: !!perms.userId && perms.profile?.is_board === false,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("attendance")
@@ -140,6 +143,7 @@ function Seances() {
         )}
       </ul>
 
+      {!perms.profile?.is_board && (
       <section className="surface-card p-5">
         <h2 className="text-lg font-semibold">Mes présences</h2>
         <ul className="mt-3 space-y-2">
@@ -154,6 +158,7 @@ function Seances() {
           )}
         </ul>
       </section>
+      )}
 
       {perms.canTeach && (
         <>
@@ -181,7 +186,9 @@ function Seances() {
 
           <section className="surface-card space-y-3 p-5">
             <h2 className="text-lg font-semibold">Marquer une présence</h2>
+            <p className="text-sm text-muted-foreground">Les membres du bureau ne sont pas concernés par le suivi des présences.</p>
             <select
+              aria-label="Membre à pointer"
               className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
               value={mark.member_id}
               onChange={(e) => setMark({ ...mark, member_id: e.target.value })}

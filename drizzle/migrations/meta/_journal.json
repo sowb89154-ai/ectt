@@ -148,6 +148,13 @@
       "when": 1796085225662,
       "tag": "0020_lock_self_reactivation_and_inactive_attendance",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796116231839,
+      "tag": "0021_board_attendance_and_own_dues_status",
+      "breakpoints": true
     }
   ]
 }

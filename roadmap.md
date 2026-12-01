@@ -1,3 +1,9 @@
+# Présences et cotisations du bureau
+
+- [x] Exclure les membres du bureau de la saisie et de l’enregistrement des présences.
+- [x] Afficher sur l’accueil le statut de cotisation, les dettes depuis le premier paiement et les mois payés en avance.
+- [x] Tester les calculs et les protections sans modifier durablement les données.
+
 # Gestion des membres par les secrétaires généraux
 
 - [x] Autoriser les secrétaires généraux à modifier ou supprimer un membre et à l’ajouter au bureau.
