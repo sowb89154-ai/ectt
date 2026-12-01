@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isMessageForChannel, type RealtimeMessage } from "./message-realtime";
+import { isMessageForChannel, messagesToMarkRead, type RealtimeMessage } from "./message-realtime";
 
 const base: RealtimeMessage = {
   sender_id: "sender",
@@ -27,5 +27,17 @@ describe("routage des messages en temps réel", () => {
     expect(isMessageForChannel({ ...base, department_id: "pole-b" }, pole)).toBe(false);
     expect(isMessageForChannel({ ...base, board_only: true }, bureau)).toBe(true);
     expect(isMessageForChannel(base, bureau)).toBe(false);
+  });
+});
+
+describe("accusés de lecture", () => {
+  it("marque uniquement les messages reçus et jamais ceux envoyés", () => {
+    const messages = [
+      { id: "received-1", sender_id: "other" },
+      { id: "sent", sender_id: "me" },
+      { id: "received-2", sender_id: "another" },
+    ];
+    expect(messagesToMarkRead(messages, "me")).toEqual(["received-1", "received-2"]);
+    expect(messagesToMarkRead(messages, "other")).toEqual(["sent", "received-2"]);
   });
 });

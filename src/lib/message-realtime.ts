@@ -32,3 +32,11 @@ export function isMessageForChannel(
   }
   return message.department_id === null;
 }
+
+/** Seuls les messages reçus sont marqués comme lus par le membre connecté. */
+export function messagesToMarkRead(
+  messages: { id: string; sender_id: string }[],
+  userId: string,
+) {
+  return messages.filter((message) => message.sender_id !== userId).map((message) => message.id);
+}
