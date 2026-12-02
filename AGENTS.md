@@ -12,3 +12,5 @@
 - Persist dues analytics in an append-only event table; transaction triggers record payments and cancellations atomically so financial history survives cancellation.
 - Run in-app dues reminders with one monthly SQL job and a unique member/month ledger; retries must not send duplicate notifications.
 - Dues AI assistant runs in a server function with the caller's Supabase client so RLS limits it to treasury managers; model openai/gpt-6-astra via @lovable.dev/ai-gateway.
+- Message replies reference a message in the same conversation, enforced by a database trigger; reactions use RLS and soft toggles for filtered live updates.
+- Voice recording uses the browser MediaRecorder with stopped microphone tracks, a two-minute cap and a preview before sending.

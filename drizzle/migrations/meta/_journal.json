@@ -169,6 +169,20 @@
       "when": 1796117978291,
       "tag": "0023_whatsapp_message_receipts_and_story_views",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796209675415,
+      "tag": "0024_message_replies_and_reactions",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796209941675,
+      "tag": "0025_live_story_comments_and_views",
+      "breakpoints": true
     }
   ]
 }

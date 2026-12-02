@@ -12,6 +12,9 @@ import { fullName, logAudit, useDepartments, usePermissions } from "@/lib/ectt";
 export const Route = createFileRoute("/bureau")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+
       { title: "Bureau exécutif — ECTT Club Connect" },
       {
         name: "description",

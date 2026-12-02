@@ -1,10 +1,11 @@
 # Stories et messagerie inspirées de WhatsApp
 
-- [ ] Transformer les stories en carrousel avec lecteur immersif, progression et navigation.
-- [ ] Ajouter les vues de stories et des commentaires instantanés dans le lecteur.
-- [ ] Refondre la messagerie mobile et ordinateur avec bulles, recherche et navigation par conversation.
-- [ ] Ajouter l’envoi par Entrée, le défilement automatique et les accusés de lecture privés.
-- [ ] Vérifier les parcours réels sur mobile et ordinateur, puis nettoyer les données d’essai.
+- [x] Transformer les stories en carrousel avec lecteur immersif, progression et navigation.
+- [x] Ajouter les vues de stories et des commentaires instantanés dans le lecteur.
+- [x] Refondre la messagerie mobile et ordinateur avec bulles, recherche et navigation par conversation.
+- [x] Ajouter l’envoi par Entrée, le défilement automatique et les accusés de lecture privés.
+- [x] Vérifier les parcours réels sur mobile et ordinateur, puis nettoyer les données d’essai.
+- [x] Ajouter les réponses à un message, réactions privées et notes vocales.
 
 # Présences et cotisations du bureau
 

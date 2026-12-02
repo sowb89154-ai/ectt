@@ -10,6 +10,9 @@ import { fullName, usePermissions, type Profile } from "@/lib/ectt";
 export const Route = createFileRoute("/membres/$memberId")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+
       { title: "Profil membre — ECTT Club Connect" },
       {
         name: "description",

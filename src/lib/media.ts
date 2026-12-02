@@ -83,4 +83,4 @@ export async function uploadAttachment(
 
 export const isVideo = (path: string) =>
   /\.(mp4|webm|mov|m4v)$/i.test(path);
-export const isAudio = (path: string) => /\.(mp3|ogg|wav|m4a)$/i.test(path);
+export const isAudio = (path: string) => /\.(mp3|ogg|wav|m4a|weba)$/i.test(path);

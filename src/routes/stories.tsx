@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -8,6 +8,8 @@ import {
   Image as ImageIcon,
   MessageCircle,
   Plus,
+  Pause,
+  Play,
   Send,
   Sparkles,
   Trash2,
@@ -153,13 +155,15 @@ function Stories() {
 
   const publish = useMutation({
     mutationFn: async () => {
+      const userId = perms.userId;
+      if (!userId) throw new Error("Connectez-vous pour publier.");
       if (file && file.size > MAX_ATTACHMENT_SIZE) {
         throw new Error("Le média dépasse la limite de 25 Mo.");
       }
       let media: string | null = null;
-      if (file) media = await uploadToBucket("stories", perms.userId!, file);
+      if (file) media = await uploadToBucket("stories", userId, file);
       const { error } = await supabase.from("stories").insert({
-        author_id: perms.userId!,
+        author_id: userId,
         texte: texte.trim(),
         media_url: media,
         expires_at: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
@@ -205,10 +209,10 @@ function Stories() {
 
       <section aria-label="Stories à regarder" className="surface-card overflow-hidden py-5">
         <div className="flex gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="flex w-[76px] shrink-0 flex-col items-center gap-2"
+            className="h-auto whitespace-normal flex w-[76px] shrink-0 flex-col items-center gap-2"
           >
             <span className="relative">
               <MemberAvatar
@@ -221,17 +225,17 @@ function Stories() {
               </span>
             </span>
             <span className="text-xs font-medium">Votre story</span>
-          </button>
+          </Button>
 
           {groups.map((group) => {
             const author = members.find((member) => member.id === group.authorId);
             const first = group.stories[0];
             return (
-              <button
+              <Button variant="ghost"
                 type="button"
                 key={group.authorId}
                 onClick={() => first && setActiveStoryId(first.id)}
-                className="group flex w-[76px] shrink-0 flex-col items-center gap-2"
+                className="group h-auto whitespace-normal flex w-[76px] shrink-0 flex-col items-center gap-2"
                 aria-label={`Voir les stories de ${author ? fullName(author) : "ce membre"}`}
               >
                 <span className="rounded-full bg-gradient-to-br from-gold via-primary to-accent p-[3px] transition-transform group-hover:scale-105">
@@ -250,7 +254,7 @@ function Stories() {
                       ? fullName(author)
                       : "Membre"}
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -277,14 +281,14 @@ function Stories() {
                 group.stories.some((story) => story.id === comment.story_id),
               ).length;
               return (
-                <button
+                <Button variant="ghost"
                   type="button"
                   key={group.authorId}
                   onClick={() => {
                     const first = group.stories[0];
                     if (first) setActiveStoryId(first.id);
                   }}
-                  className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-muted/60"
+                  className="h-auto justify-start whitespace-normal flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-muted/60"
                 >
                   <MemberAvatar
                     photoUrl={author?.photo_url}
@@ -305,7 +309,7 @@ function Stories() {
                       <MessageCircle className="size-3.5" /> {count}
                     </span>
                   </span>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -358,13 +362,13 @@ function Stories() {
         </DialogContent>
       </Dialog>
 
-      {activeStoryId && (
+      {activeStoryId && perms.userId && (
         <StoryViewer
           key={activeStoryId}
           initialStoryId={activeStoryId}
-          stories={stories}
+          stories={groups.flatMap((group) => group.stories)}
           members={members}
-          userId={perms.userId!}
+          userId={perms.userId}
           canModerate={perms.isPresident}
           onClose={() => setActiveStoryId(null)}
           onDelete={(id) => remove.mutate(id)}
@@ -375,8 +379,19 @@ function Stories() {
   );
 }
 
-function StoryMedia({ path, immersive = false }: { path: string; immersive?: boolean }) {
+function StoryMedia({ path, immersive = false, paused = false, onReady, onProgress, onEnded }: { path: string; immersive?: boolean; paused?: boolean; onReady?: () => void; onProgress?: (value: number) => void; onEnded?: () => void }) {
   const { url, isError, isLoading } = useStoryMediaUrl(path);
+  const mediaRef = useRef<HTMLMediaElement | null>(null);
+  useEffect(() => {
+    const media = mediaRef.current;
+    if (!media) return;
+    if (paused) media.pause();
+    else media.play().catch(() => {});
+  }, [paused, url]);
+  const updateProgress = () => {
+    const media = mediaRef.current;
+    if (media && Number.isFinite(media.duration) && media.duration > 0) onProgress?.(media.currentTime / media.duration * 100);
+  };
   if (isLoading) {
     return (
       <div className="flex min-h-56 items-center justify-center text-sm text-story-viewer-foreground/70">
@@ -386,18 +401,19 @@ function StoryMedia({ path, immersive = false }: { path: string; immersive?: boo
   }
   if (isError || !url) return <p className="p-6 text-center text-sm">Ce média n’est plus disponible.</p>;
   if (isVideo(path)) {
-    return <video src={url} controls playsInline className="max-h-full w-full object-contain" />;
+    return <video ref={(node) => { mediaRef.current = node; }} src={url} controls playsInline onTimeUpdate={updateProgress} onEnded={onEnded} className="max-h-full w-full object-contain" />;
   }
   if (isAudio(path)) {
     return (
       <div className="story-text-gradient flex min-h-72 w-full items-center justify-center p-8">
-        <audio src={url} controls className="w-full" />
+        <audio ref={(node) => { mediaRef.current = node; }} src={url} controls onTimeUpdate={updateProgress} onEnded={onEnded} className="w-full" />
       </div>
     );
   }
   return (
     <img
       src={url}
+      onLoad={onReady}
       alt="Média de la story"
       className={immersive ? "max-h-full w-full object-contain" : "w-full rounded-xl object-cover"}
     />
@@ -428,6 +444,11 @@ function StoryViewer({
     Math.max(0, stories.findIndex((story) => story.id === initialStoryId)),
   );
   const [progress, setProgress] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [mediaReady, setMediaReady] = useState(false);
+  const progressRef = useRef(0);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [commentText, setCommentText] = useState("");
   const activeStory = stories[activeIndex];
@@ -443,7 +464,7 @@ function StoryViewer({
       const { data, error } = await supabase
         .from("story_comments")
         .select("*")
-        .eq("story_id", storyId!)
+        .eq("story_id", storyId ?? "")
         .order("created_at");
       if (error) throw error;
       return data;
@@ -457,7 +478,7 @@ function StoryViewer({
       const { data, error } = await supabase
         .from("story_views")
         .select("story_id,viewer_id,created_at")
-        .eq("story_id", storyId!);
+        .eq("story_id", storyId ?? "");
       if (error) throw error;
       return data as StoryView[];
     },
@@ -477,9 +498,17 @@ function StoryViewer({
   }, [activeStory, storyId, userId]);
 
   useEffect(() => {
+    if (!storyId || activeStory?.author_id !== userId) return;
+    const channel = supabase.channel(`story-views-${storyId}-${Math.random()}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "story_views", filter: `story_id=eq.${storyId}` }, () => { qc.invalidateQueries({ queryKey: ["story-views", storyId] }); })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [storyId, activeStory?.author_id, userId, qc]);
+
+  useEffect(() => {
     if (!storyId) return;
     const channel = supabase
-      .channel(`story-comments-${storyId}`)
+      .channel(`story-comments-${storyId}-${Math.random()}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "story_comments", filter: `story_id=eq.${storyId}` },
@@ -494,25 +523,26 @@ function StoryViewer({
     };
   }, [qc, storyId]);
 
+  useEffect(() => { progressRef.current = 0; setProgress(0); setMediaReady(false); }, [storyId]);
   useEffect(() => {
-    setProgress(0);
-    if (!storyId || commentsOpen) return;
+    const path = activeStory?.media_url;
+    if (!storyId || commentsOpen || paused || (path && (isVideo(path) || isAudio(path) || !mediaReady))) return;
     const timer = window.setInterval(() => {
-      setProgress((current) => {
-        if (current < 100) return current + 2;
+      progressRef.current += 2;
+      setProgress(progressRef.current);
+      if (progressRef.current >= 100) {
         window.clearInterval(timer);
         if (activeIndex < stories.length - 1) setActiveIndex((index) => index + 1);
-        else onClose();
-        return 100;
-      });
+        else closeRef.current();
+      }
     }, 100);
     return () => window.clearInterval(timer);
-  }, [activeIndex, commentsOpen, onClose, stories.length, storyId]);
+  }, [activeIndex, commentsOpen, paused, mediaReady, activeStory?.media_url, stories.length, storyId]);
 
   const comment = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.from("story_comments").insert({
-        story_id: storyId!,
+        story_id: storyId ?? "",
         author_id: userId,
         contenu: commentText.trim(),
       });
@@ -544,6 +574,7 @@ function StoryViewer({
       <DialogContent
         className="inset-0 left-0 top-0 flex h-[100dvh] w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 bg-story-viewer p-0 text-story-viewer-foreground sm:left-1/2 sm:top-1/2 sm:h-[92dvh] sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl [&>button]:hidden"
         onKeyDown={(event) => {
+          if (event.target instanceof HTMLInputElement) return;
           if (event.key === "ArrowLeft") goPrevious();
           if (event.key === "ArrowRight") goNext();
         }}
@@ -574,6 +605,7 @@ function StoryViewer({
               <p className="truncate text-sm font-semibold">{author ? fullName(author) : "Membre"}</p>
               <p className="text-xs text-story-viewer-foreground/70">{timeLabel(activeStory.created_at)}</p>
             </div>
+            <Button variant="ghost" size="icon" aria-label={paused ? "Reprendre la story" : "Mettre la story en pause"} onClick={() => setPaused((value) => !value)} className="text-story-viewer-foreground hover:bg-story-viewer-foreground/10 hover:text-story-viewer-foreground">{paused ? <Play /> : <Pause />}</Button>
             {canDelete && (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
@@ -616,7 +648,7 @@ function StoryViewer({
 
         <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
           {activeStory.media_url ? (
-            <StoryMedia path={activeStory.media_url} immersive />
+            <StoryMedia key={storyId} path={activeStory.media_url} immersive paused={paused || commentsOpen} onReady={() => setMediaReady(true)} onProgress={setProgress} onEnded={goNext} />
           ) : (
             <div className="story-text-gradient flex h-full w-full items-center justify-center p-10">
               <p className="max-w-sm whitespace-pre-wrap text-center font-display text-2xl font-semibold leading-relaxed">
@@ -629,23 +661,23 @@ function StoryViewer({
               {activeStory.texte}
             </p>
           )}
-          <button
+          <Button variant="ghost"
             type="button"
             aria-label="Story précédente"
             onClick={goPrevious}
             disabled={activeIndex === 0}
-            className="absolute inset-y-24 left-0 z-10 w-1/4 cursor-w-resize disabled:cursor-default sm:w-16"
+            className="h-auto rounded-none absolute inset-y-24 left-0 z-10 w-1/4 cursor-w-resize disabled:cursor-default sm:w-16"
           >
             <ChevronLeft className="mx-auto hidden size-8 opacity-70 sm:block" />
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             type="button"
             aria-label="Story suivante"
             onClick={goNext}
-            className="absolute inset-y-24 right-0 z-10 w-1/4 cursor-e-resize sm:w-16"
+            className="h-auto rounded-none absolute inset-y-24 right-0 z-10 w-1/4 cursor-e-resize sm:w-16"
           >
             <ChevronRight className="mx-auto hidden size-8 opacity-70 sm:block" />
-          </button>
+          </Button>
         </div>
 
         {commentsOpen && (
@@ -690,7 +722,7 @@ function StoryViewer({
             onChange={(event) => setCommentText(event.target.value)}
             onFocus={() => setCommentsOpen(true)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && commentText.trim()) comment.mutate();
+              if (event.key === "Enter" && !event.nativeEvent.isComposing && !comment.isPending && commentText.trim()) comment.mutate();
             }}
             maxLength={300}
             placeholder="Répondre à cette story…"

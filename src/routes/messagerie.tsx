@@ -10,6 +10,8 @@ import {
   Loader2,
   LockKeyhole,
   MessagesSquare,
+  Reply,
+  SmilePlus,
   Paperclip,
   Search,
   Send,
@@ -18,6 +20,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
+import { VoiceRecorder } from "@/components/VoiceRecorder";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MemberAvatar } from "@/components/MemberAvatar";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -63,6 +67,7 @@ type MessageRow = RealtimeMessage & {
   contenu: string;
   media_url: string | null;
   created_at: string;
+  reply_to_id: string | null;
 };
 
 type MessageRead = { message_id: string; user_id: string; created_at: string };
@@ -84,7 +89,7 @@ function Attachment({ path, mine }: { path: string; mine: boolean }) {
   const { data: url } = useSignedUrl("messages", path);
   if (!url) return <p className="mt-2 text-xs opacity-70">Chargement du fichier…</p>;
   if (isVideo(path)) return <video src={url} controls playsInline className="mt-2 max-h-80 w-full rounded-xl" />;
-  if (isAudio(path)) return <audio src={url} controls className="mt-2 w-full min-w-56" />;
+  if (isAudio(path)) return <audio src={url} controls className="mt-2 w-full min-w-0 max-w-full" />;
   if (/\.(png|jpe?g|webp|gif|avif)$/i.test(path)) {
     return <img src={url} alt="Pièce jointe" loading="lazy" className="mt-2 max-h-80 w-full rounded-xl object-cover" />;
   }
@@ -104,6 +109,12 @@ function Attachment({ path, mine }: { path: string; mine: boolean }) {
   );
 }
 
+function AudioPreview({ file }: { file: File }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => { const objectUrl = URL.createObjectURL(file); setUrl(objectUrl); return () => URL.revokeObjectURL(objectUrl); }, [file]);
+  return url ? <audio aria-label="Aperçu de la note vocale" src={url} controls className="mb-2 h-10 w-full" /> : null;
+}
+
 function Messagerie() {
   const perms = usePermissions();
   const qc = useQueryClient();
@@ -112,6 +123,7 @@ function Messagerie() {
   const [mobileListOpen, setMobileListOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [text, setText] = useState("");
+  const [replyTo, setReplyTo] = useState<MessageRow | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -148,7 +160,7 @@ function Messagerie() {
       const { data, error } = await supabase
         .from("message_reads")
         .select("message_id")
-        .eq("user_id", perms.userId!)
+        .eq("user_id", perms.userId ?? "")
         .in("message_id", privateIds);
       if (error) throw error;
       return data;
@@ -211,7 +223,7 @@ function Messagerie() {
           .is("recipient_id", null)
           .eq("board_only", channel === "bureau");
         if (channel === "general") query = query.is("department_id", null);
-        else if (channel === "pole") query = query.eq("department_id", departmentId!);
+        else if (channel === "pole") query = query.eq("department_id", departmentId ?? "");
       }
       const { data, error } = await query.order("created_at", { ascending: false }).limit(200);
       if (error) throw error;
@@ -232,6 +244,39 @@ function Messagerie() {
       return data as MessageRead[];
     },
   });
+
+  const reactionsKey = useMemo(() => ["message-reactions", ...messageQueryKey], [messageQueryKey]);
+  const { data: reactions = [] } = useQuery({
+    queryKey: reactionsKey,
+    enabled: messageIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("message_reactions").select("*").in("message_id", messageIds);
+      if (error) throw error;
+      return data;
+    },
+  });
+  const react = useMutation({
+    mutationFn: async ({ messageId, emoji }: { messageId: string; emoji: string }) => {
+      const userId = perms.userId;
+      if (!userId) throw new Error("Connectez-vous pour réagir.");
+      const existing = reactions.find((item) => item.message_id === messageId && item.user_id === userId);
+      const { error } = await supabase.from("message_reactions").upsert({ message_id: messageId, user_id: userId, emoji, active: !(existing?.active && existing.emoji === emoji) });
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: reactionsKey }); },
+    onError: (error: Error) => toast.error(error.message),
+  });
+  useEffect(() => {
+    if (!messageIds.length) return;
+    let timer: number | undefined;
+    const refresh = () => { window.clearTimeout(timer); timer = window.setTimeout(() => qc.invalidateQueries({ queryKey: reactionsKey }), 80); };
+    let subscribed = false;
+    const realtime = supabase.channel(`reactions-${Math.random()}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "message_reactions", filter: `message_id=in.(${messageIds.join(",")})` }, refresh)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "message_reactions", filter: `message_id=in.(${messageIds.join(",")})` }, refresh)
+      .subscribe((status) => { if (status === "SUBSCRIBED") { if (subscribed) refresh(); subscribed = true; } });
+    return () => { window.clearTimeout(timer); supabase.removeChannel(realtime); };
+  }, [messageIds, qc, reactionsKey]);
 
   useEffect(() => {
     const userId = perms.userId;
@@ -277,7 +322,7 @@ function Messagerie() {
   useEffect(() => {
     if (!perms.userId) return;
     const inboxChannel = supabase
-      .channel(`private-inbox-${perms.userId}`)
+      .channel(`private-inbox-${perms.userId}-${Math.random()}`)
       .on(
         "postgres_changes",
         {
@@ -297,7 +342,7 @@ function Messagerie() {
   useEffect(() => {
     if (channel !== "prive" || !peer) return;
     const readChannel = supabase
-      .channel(`message-reads-${peer}-${perms.userId}`)
+      .channel(`message-reads-${peer}-${perms.userId}-${Math.random()}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "message_reads", filter: `user_id=eq.${peer}` },
@@ -310,13 +355,14 @@ function Messagerie() {
   }, [channel, peer, perms.userId, qc, readsQueryKey]);
 
   useEffect(() => {
-    if (!perms.userId || !messages.length || (channel === "prive" && !peer)) return;
-    const ids = messagesToMarkRead(messages, perms.userId);
+    const userId = perms.userId;
+    if (!userId || !messages.length || (channel === "prive" && !peer) || document.visibilityState !== "visible") return;
+    const ids = messagesToMarkRead(messages, userId);
     if (!ids.length) return;
     supabase
       .from("message_reads")
       .upsert(
-        ids.map((message_id) => ({ message_id, user_id: perms.userId! })),
+        ids.map((message_id) => ({ message_id, user_id: userId })),
         { onConflict: "message_id,user_id", ignoreDuplicates: true },
       )
       .then(({ error }) => {
@@ -335,14 +381,17 @@ function Messagerie() {
 
   const send = useMutation({
     mutationFn: async () => {
+      const userId = perms.userId;
+      if (!userId) throw new Error("Connectez-vous pour envoyer un message.");
       if (file && file.size > MAX_ATTACHMENT_SIZE) throw new Error("Le fichier dépasse la limite de 25 Mo.");
       let mediaPath: string | null = null;
-      if (file) mediaPath = await uploadToBucket("messages", perms.userId!, file);
+      if (file) mediaPath = await uploadToBucket("messages", userId, file);
       const { data, error } = await supabase
         .from("messages")
         .insert({
-          sender_id: perms.userId!,
+          sender_id: userId,
           contenu: text.trim(),
+          reply_to_id: replyTo?.id ?? null,
           media_url: mediaPath,
           board_only: channel === "bureau",
           recipient_id: channel === "prive" ? peer : null,
@@ -355,6 +404,7 @@ function Messagerie() {
     },
     onSuccess: (message) => {
       setText("");
+      setReplyTo(null);
       setFile(null);
       if (fileRef.current) fileRef.current.value = "";
       qc.setQueryData<MessageRow[]>(messageQueryKey, (current = []) =>
@@ -397,6 +447,7 @@ function Messagerie() {
   ];
 
   const openChannel = (next: MessageChannel, peerId: string | null = null) => {
+    setReplyTo(null);
     setChannel(next);
     setPeer(peerId);
     setMobileListOpen(false);
@@ -429,7 +480,7 @@ function Messagerie() {
         <p className="mt-1 text-sm text-muted-foreground">Vos conversations du club, en temps réel.</p>
       </div>
 
-      <div className="surface-card grid h-[calc(100dvh-13rem)] min-h-[440px] overflow-hidden rounded-2xl md:h-[700px] md:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="surface-card grid h-[calc(100dvh-15rem)] min-h-[300px] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-2xl md:h-[700px] md:grid-cols-[320px_minmax(0,1fr)]">
         <aside
           className={cn(
             "min-h-0 flex-col border-r border-border bg-card",
@@ -453,12 +504,12 @@ function Messagerie() {
               <>
                 <p className="px-4 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Canaux</p>
                 {channels.filter((item) => item.show).map((item) => (
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     key={item.key}
                     onClick={() => openChannel(item.key)}
                     className={cn(
-                      "flex w-full items-center gap-3 border-l-4 border-transparent px-4 py-3 text-left hover:bg-muted/60",
+                      "h-auto justify-start whitespace-normal rounded-none flex w-full items-center gap-3 border-l-4 border-transparent px-4 py-3 text-left hover:bg-muted/60",
                       channel === item.key && "border-primary bg-accent/70",
                     )}
                   >
@@ -469,7 +520,7 @@ function Messagerie() {
                       <span className="block truncate text-sm font-semibold">{item.label}</span>
                       <span className="block truncate text-xs text-muted-foreground">{item.description}</span>
                     </span>
-                  </button>
+                  </Button>
                 ))}
               </>
             )}
@@ -485,12 +536,12 @@ function Messagerie() {
                   !readInboxIds.has(message.id),
               ).length;
               return (
-                <button
+                <Button variant="ghost"
                   type="button"
                   key={member.id}
                   onClick={() => openChannel("prive", member.id)}
                   className={cn(
-                    "flex w-full items-center gap-3 border-l-4 border-transparent px-4 py-3 text-left hover:bg-muted/60",
+                    "h-auto justify-start whitespace-normal rounded-none flex w-full items-center gap-3 border-l-4 border-transparent px-4 py-3 text-left hover:bg-muted/60",
                     channel === "prive" && peer === member.id && "border-primary bg-accent/70",
                   )}
                 >
@@ -513,7 +564,7 @@ function Messagerie() {
                       )}
                     </span>
                   </span>
-                </button>
+                </Button>
               );
             })}
             {!others.length && <p className="px-4 py-8 text-center text-sm text-muted-foreground">Aucun membre trouvé.</p>}
@@ -522,7 +573,7 @@ function Messagerie() {
 
         <section
           className={cn(
-            "min-w-0 flex-col bg-chat-canvas",
+            "min-h-0 min-w-0 flex-col bg-chat-canvas",
             !mobileListOpen && conversationOpen ? "flex" : "hidden",
             "md:flex",
           )}
@@ -606,9 +657,21 @@ function Messagerie() {
                         {!mine && channel !== "prive" && (
                           <p className="mb-1 text-xs font-semibold text-primary">{author ? fullName(author) : "Membre"}</p>
                         )}
+                        {message.reply_to_id && (() => {
+                          const original = messages.find((item) => item.id === message.reply_to_id);
+                          return <div className="mb-2 border-l-2 border-current bg-background/10 px-2 py-1 text-xs opacity-80"><span className="block font-semibold">En réponse</span><span className="line-clamp-2 break-words">{original?.contenu || (original?.media_url ? "Pièce jointe" : "Message antérieur")}</span></div>;
+                        })()}
                         {message.contenu && <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{message.contenu}</p>}
                         {message.media_url && <Attachment path={message.media_url} mine={mine} />}
+                        <div className="mt-1 flex flex-wrap items-center gap-1">
+                          {["👍", "❤️", "😂", "😮", "😢", "🙏"].map((emoji) => {
+                            const items = reactions.filter((item) => item.message_id === message.id && item.active && item.emoji === emoji);
+                            return items.length ? <Button key={emoji} variant="ghost" size="sm" className="h-7 px-1.5 text-xs text-inherit" aria-label={`Réaction ${emoji}`} aria-pressed={items.some((item) => item.user_id === perms.userId)} disabled={react.isPending} onClick={() => react.mutate({ messageId: message.id, emoji })}>{emoji} {items.length}</Button> : null;
+                          })}
+                        </div>
                         <div className="mt-1 flex items-center justify-end gap-1 text-[10px] opacity-75">
+                          <Button variant="ghost" size="icon" className="size-7 text-inherit" aria-label="Répondre à ce message" title="Répondre" onClick={() => setReplyTo(message)}><Reply /></Button>
+                          <Popover><PopoverTrigger asChild><Button variant="ghost" size="icon" className="size-7 text-inherit" aria-label="Réagir à ce message" title="Réagir"><SmilePlus /></Button></PopoverTrigger><PopoverContent className="flex w-auto gap-1 p-1">{["👍", "❤️", "😂", "😮", "😢", "🙏"].map((emoji) => <Button key={emoji} variant="ghost" size="icon" aria-label={`Choisir ${emoji}`} disabled={react.isPending} onClick={() => react.mutate({ messageId: message.id, emoji })}>{emoji}</Button>)}</PopoverContent></Popover>
                           <span>{formatTime(message.created_at)}</span>
                           {mine &&
                             (isRead ? (
@@ -626,6 +689,7 @@ function Messagerie() {
           </div>
 
           <div className="border-t border-border bg-card p-2 sm:p-3">
+            {replyTo && <div className="mb-2 flex items-center gap-2 border-l-2 border-primary bg-muted px-3 py-2 text-xs"><Reply className="size-4 shrink-0" /><span className="min-w-0 flex-1 truncate">{replyTo.contenu || "Pièce jointe"}</span><Button variant="ghost" size="icon" aria-label="Annuler la réponse" onClick={() => setReplyTo(null)}><X /></Button></div>}
             {file && (
               <div className="mb-2 flex items-center gap-2 rounded-xl bg-muted px-3 py-2 text-xs">
                 <Paperclip className="size-4 shrink-0 text-primary" />
@@ -645,7 +709,8 @@ function Messagerie() {
                 </Button>
               </div>
             )}
-            <div className="flex items-end gap-2">
+            {file && isAudio(file.name) && <AudioPreview file={file} />}
+            <div className="flex items-end gap-1 sm:gap-2">
               <input
                 ref={fileRef}
                 type="file"
@@ -659,7 +724,7 @@ function Messagerie() {
                 size="icon"
                 className="size-11 shrink-0 rounded-full"
                 aria-label="Joindre un fichier"
-                disabled={!canPost}
+                disabled={!canPost || send.isPending}
                 onClick={() => fileRef.current?.click()}
               >
                 <Paperclip className="size-5" />
@@ -667,7 +732,7 @@ function Messagerie() {
               <Textarea
                 placeholder={
                   canPost
-                    ? "Écrivez votre message…"
+                     ? "Message…"
                     : channel === "prive"
                       ? "Choisissez un membre pour discuter."
                       : channel === "pole"
@@ -675,18 +740,19 @@ function Messagerie() {
                         : "Canal réservé au bureau."
                 }
                 value={text}
-                disabled={!canPost}
+                disabled={!canPost || send.isPending}
                 onChange={(event) => setText(event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey) {
+                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                     event.preventDefault();
                     submit();
                   }
                 }}
                 rows={1}
                 maxLength={4000}
-                className="max-h-28 min-h-11 flex-1 resize-none rounded-2xl border-0 bg-muted px-4 py-3 shadow-none focus-visible:ring-1"
+                className="h-11 min-h-11 min-w-0 flex-1 resize-none rounded-2xl border-0 bg-muted px-3 py-2.5 leading-6 shadow-none focus-visible:ring-1"
               />
+              <VoiceRecorder key={`${channel}-${peer}`} disabled={!canPost || send.isPending || !!file} onRecorded={setFile} />
               <Button
                 size="icon"
                 className="size-11 shrink-0 rounded-full"
@@ -697,9 +763,7 @@ function Messagerie() {
                 {send.isPending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
               </Button>
             </div>
-            <p className="mt-1 hidden text-center text-[10px] text-muted-foreground sm:block">
-              Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne · 25 Mo maximum
-            </p>
+
           </div>
         </section>
       </div>

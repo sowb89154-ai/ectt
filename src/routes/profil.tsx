@@ -16,6 +16,9 @@ import { InstallCard } from "@/components/InstallCard";
 export const Route = createFileRoute("/profil")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+
       { title: "Mon profil — ECTT Club Connect" },
       {
         name: "description",

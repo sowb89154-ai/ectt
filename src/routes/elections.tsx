@@ -9,6 +9,9 @@ import { useSession } from "@/lib/ectt";
 export const Route = createFileRoute("/elections")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+
       { title: "Élections du bureau — ECTT Club Connect" },
       {
         name: "description",

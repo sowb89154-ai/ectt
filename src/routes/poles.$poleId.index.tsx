@@ -25,6 +25,14 @@ import {
 } from "@/lib/ectt";
 
 export const Route = createFileRoute("/poles/$poleId/")({
+  head: () => ({ meta: [
+    { title: "Modules du pôle — ECTT Club Connect" },
+    { name: "description", content: "Agenda, ressources et échanges de votre pôle ECTT." },
+    { property: "og:title", content: "Modules du pôle — ECTT Club Connect" },
+    { property: "og:description", content: "Retrouvez les activités et ressources de votre équipe ECTT." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => (
     <RequireAuth>
       <PoleSpace />
