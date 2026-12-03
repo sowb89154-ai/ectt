@@ -176,8 +176,8 @@ function AuthPage() {
   };
 
   return (
-    <div className="hero-gradient flex min-h-screen items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md surface-card p-6">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+      <div className="w-full max-w-md p-6">
         <div className="flex flex-col items-center text-center">
           <img
             src={logo.url}

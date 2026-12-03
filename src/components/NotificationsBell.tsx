@@ -129,11 +129,12 @@ export function NotificationsBell({ userId }: { userId: string | null }) {
           variant="ghost"
           size="icon"
           aria-label={unread ? `Notifications, ${unread} non lues` : "Notifications"}
-          className="relative text-primary-foreground hover:bg-white/10"
+          title="Notifications"
+          className="relative text-muted-foreground"
         >
           <Bell className="size-5" />
           {unread > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-primary">
+            <span className="absolute -right-0.5 -top-0.5 flex min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-gold-foreground">
               {unread > 9 ? "9+" : unread}
             </span>
           )}

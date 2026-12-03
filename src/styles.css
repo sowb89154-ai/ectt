@@ -49,19 +49,19 @@
 }
 
 :root {
-  --radius: 0.9rem;
-  --background: oklch(0.985 0.008 140);
-  --foreground: oklch(0.23 0.045 155);
+  --radius: 0.5rem;
+  --background: oklch(0.975 0.002 150);
+  --foreground: oklch(0.23 0.008 155);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.23 0.045 155);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.23 0.045 155);
   --primary: oklch(0.41 0.093 156);
   --primary-foreground: oklch(0.98 0.01 140);
-  --secondary: oklch(0.95 0.025 150);
+  --secondary: oklch(0.95 0.006 150);
   --secondary-foreground: oklch(0.32 0.06 155);
-  --muted: oklch(0.955 0.015 150);
-  --muted-foreground: oklch(0.52 0.03 155);
+  --muted: oklch(0.95 0.003 150);
+  --muted-foreground: oklch(0.48 0.01 155);
   --accent: oklch(0.93 0.05 150);
   --accent-foreground: oklch(0.3 0.07 155);
   --destructive: oklch(0.55 0.2 25);
@@ -69,8 +69,8 @@
   --gold: oklch(0.82 0.16 88);
   --gold-foreground: oklch(0.26 0.06 90);
   --success: oklch(0.66 0.16 152);
-  --border: oklch(0.9 0.02 150);
-  --input: oklch(0.9 0.02 150);
+  --border: oklch(0.88 0.005 150);
+  --input: oklch(0.85 0.005 150);
   --ring: oklch(0.55 0.11 155);
   --chart-1: oklch(0.41 0.093 156);
   --chart-2: oklch(0.82 0.16 88);
@@ -83,19 +83,19 @@
 }
 
 .dark {
-  --background: oklch(0.19 0.03 155);
+  --background: oklch(0.18 0.004 155);
   --foreground: oklch(0.96 0.01 140);
-  --card: oklch(0.24 0.035 155);
+  --card: oklch(0.22 0.005 155);
   --card-foreground: oklch(0.96 0.01 140);
-  --popover: oklch(0.24 0.035 155);
+  --popover: oklch(0.24 0.005 155);
   --popover-foreground: oklch(0.96 0.01 140);
   --primary: oklch(0.72 0.16 152);
   --primary-foreground: oklch(0.19 0.04 155);
-  --secondary: oklch(0.29 0.04 155);
+  --secondary: oklch(0.28 0.008 155);
   --secondary-foreground: oklch(0.95 0.01 140);
-  --muted: oklch(0.28 0.03 155);
-  --muted-foreground: oklch(0.72 0.02 150);
-  --accent: oklch(0.32 0.05 155);
+  --muted: oklch(0.26 0.005 155);
+  --muted-foreground: oklch(0.74 0.008 150);
+  --accent: oklch(0.29 0.016 155);
   --accent-foreground: oklch(0.95 0.01 140);
   --destructive: oklch(0.65 0.19 25);
   --destructive-foreground: oklch(0.98 0.01 140);
@@ -107,7 +107,7 @@
   --ring: oklch(0.72 0.16 152);
   --story-viewer: oklch(0.13 0.025 155);
   --story-viewer-foreground: oklch(0.98 0.01 140);
-  --chat-canvas: oklch(0.22 0.03 155);
+  --chat-canvas: oklch(0.19 0.006 155);
 }
 
 @layer base {
@@ -119,21 +119,26 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.55;
   }
 
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
   }
+
+  :where(h1, h2, h3, p) { overflow-wrap: anywhere; }
+  :where(button, a, input, textarea, select) { touch-action: manipulation; }
+  :where(input, textarea, select) { font-size: 1rem; }
 }
 
 @utility surface-card {
   background-color: var(--color-card);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--radius);
 }
 
 @utility hero-gradient {
@@ -156,10 +161,28 @@
 
 @utility chat-pattern {
   background-color: var(--color-chat-canvas);
-  background-image: radial-gradient(
-    circle at 1px 1px,
-    color-mix(in oklab, var(--color-primary) 9%, transparent) 1px,
-    transparent 0
-  );
-  background-size: 24px 24px;
+}
+
+/* Override the legacy card utility on page sections, not on individual items. */
+main section.surface-card,
+main header.surface-card {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+
+@layer components {
+  .app-desktop-nav { scrollbar-width: none; }
+  .app-desktop-nav::-webkit-scrollbar { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }

@@ -15,7 +15,7 @@ import {
   Crown,
   Moon,
   Sun,
-  Sparkles,
+  CirclePlay,
   UserRound,
   Download,
   Layers,
@@ -44,12 +44,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const perms = usePermissions();
   const { canInstall, install } = useInstallPrompt();
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem("ectt-theme");
-    const isDark = stored === "dark";
+    const isDark = stored !== "light";
     setDark(isDark);
     document.documentElement.classList.toggle("dark", isDark);
   }, []);
@@ -68,7 +68,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const nav = [
     { to: "/", label: "Accueil", icon: LayoutDashboard, show: true },
-    { to: "/stories", label: "Stories", icon: Sparkles, show: true },
+    { to: "/stories", label: "Stories", icon: CirclePlay, show: true },
     { to: "/membres", label: "Membres", icon: Users, show: true },
     { to: "/poles", label: "Pôles", icon: Layers, show: true },
     { to: "/seances", label: "Séances", icon: CalendarCheck, show: true },
@@ -80,23 +80,24 @@ export function AppShell({ children }: { children: ReactNode }) {
     { to: "/finances", label: "Trésorerie", icon: Wallet, show: perms.canViewFinance },
   ].filter((i) => i.show);
 
-  const mobileNav = nav.slice(0, 4);
+  const mobileNav = nav.filter((item) => ["/", "/stories", "/messagerie", "/membres"].includes(item.to));
 
   return (
     <div className="min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
-      <header className="hero-gradient sticky top-0 z-30 text-primary-foreground pt-[env(safe-area-inset-top)]">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/95 text-foreground pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
           <img
             src={logo.url}
             alt="Logo English Club Thierry Togola"
-            className="h-10 w-10 rounded-full border border-gold/60 object-cover"
+            className="h-10 w-10 shrink-0 rounded-full object-cover"
           />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-base font-semibold">
-              ECTT Club Connect
+            <p className="font-display text-lg font-semibold leading-tight">
+              ECTT <span className="hidden md:inline">Club Connect</span>
             </p>
-            <p className="truncate text-xs opacity-80">
-              Let&apos;s move with the world
+            <p className="text-xs text-muted-foreground">
+              <span className="md:hidden">Club Connect</span>
+              <span className="hidden md:inline">English Club Thierry Togola</span>
             </p>
           </div>
           {canInstall && (
@@ -105,7 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               size="icon"
               aria-label="Télécharger l'application"
               title="Télécharger l'application"
-              className="hidden text-gold hover:bg-white/10 md:inline-flex"
+              className="hidden text-muted-foreground md:inline-flex"
               onClick={install}
             >
               <Download className="size-5" />
@@ -115,19 +116,20 @@ export function AppShell({ children }: { children: ReactNode }) {
             variant="ghost"
             size="icon"
             aria-label="Changer de thème"
-            className="hidden text-primary-foreground hover:bg-white/10 md:inline-flex"
+            className="hidden text-muted-foreground md:inline-flex"
+            title={dark ? "Mode clair" : "Mode sombre"}
             onClick={toggleTheme}
           >
             {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
           </Button>
           <NotificationsBell userId={perms.userId} />
-          <Button asChild variant="ghost" size="icon" className="text-primary-foreground hover:bg-white/10">
+          <Button asChild variant="ghost" size="icon" className="text-muted-foreground" title="Mon profil">
             <Link to="/profil" aria-label="Mon profil">
               <UserRound className="size-5" />
             </Link>
           </Button>
           {perms.isPresident && (
-            <Button asChild variant="ghost" size="icon" className="hidden md:inline-flex text-primary-foreground hover:bg-white/10">
+            <Button asChild variant="ghost" size="icon" className="hidden md:inline-flex text-muted-foreground" title="Administration">
               <Link to="/admin" aria-label="Administration">
                 <ShieldCheck className="size-5" />
               </Link>
@@ -139,7 +141,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 variant="ghost"
                 size="icon"
                 aria-label="Se déconnecter"
-                className="text-primary-foreground hover:bg-white/10"
+                className="text-muted-foreground"
+                title="Se déconnecter"
               >
                 <LogOut className="size-5" />
               </Button>
@@ -159,13 +162,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           </AlertDialog>
         </div>
 
-        <nav className="mx-auto hidden max-w-5xl flex-wrap gap-1 px-4 pb-2 md:flex">
+        <nav aria-label="Navigation principale" className="app-desktop-nav mx-auto hidden max-w-5xl gap-4 overflow-x-auto px-4 md:flex">
           {nav.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="rounded-full px-4 py-1.5 text-sm opacity-80 transition hover:bg-white/10"
-              activeProps={{ className: "bg-white/15 opacity-100 font-semibold" }}
+              className="shrink-0 border-b-2 border-transparent py-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              activeProps={{ className: "border-primary text-foreground font-semibold" }}
               activeOptions={{ exact: item.to === "/" }}
             >
               {item.label}
@@ -174,9 +177,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl px-4 py-6">{children}</main>
+      <main className="mx-auto w-full max-w-5xl px-4 py-6 md:py-8">{children}</main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav aria-label="Navigation mobile" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <div className="mx-auto flex max-w-5xl">
           {mobileNav.map((item) => (
             <Link
@@ -192,13 +195,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
-              <button
+              <Button
+                variant="ghost"
                 type="button"
-                className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 py-2 text-xs text-muted-foreground"
+                className="flex h-auto min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-none py-2 text-xs text-muted-foreground"
               >
                 <Menu className="size-5" />
                 Plus
-              </button>
+              </Button>
             </SheetTrigger>
             <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto rounded-t-2xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
               <SheetHeader>
@@ -216,7 +220,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     key={item.to}
                     to={item.to}
                     onClick={() => setMenuOpen(false)}
-                    className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl bg-muted p-2 text-center text-xs"
+                    className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-md p-2 text-center text-xs hover:bg-muted"
                     activeProps={{ className: "ring-2 ring-primary font-semibold" }}
                     activeOptions={{ exact: item.to === "/" }}
                   >
