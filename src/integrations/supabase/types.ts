@@ -844,6 +844,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      club_cash_balance: { Args: Record<PropertyKey, never>; Returns: number }
       send_board_dues_reminders: {
         Args: Record<PropertyKey, never>
         Returns: number

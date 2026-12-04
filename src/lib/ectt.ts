@@ -121,6 +121,7 @@ export function usePermissions() {
     canManagePoles: isPresident,
     canFinance: inDept(ADMINISTRATION),
     canViewFinance: inDept(ADMINISTRATION) || inDept(DIRECTION),
+    canViewCashBalance: !!profile?.active && (isBoard || inDept(ADMINISTRATION) || inDept(DIRECTION)),
     canSuperviseFinance: inDept(DIRECTION),
     canAnnounce: inDept(COMMUNICATION) || inDept(DIRECTION),
     canProposeResources: canProposeResources(profile?.active ?? false),

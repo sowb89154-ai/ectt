@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Award, CalendarCheck, Coins, Trophy, Users } from "lucide-react";
+import { ArrowUpRight, Award, CalendarCheck, Coins, Trophy, Users, MessagesSquare, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RequireAuth } from "@/components/RequireAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -49,25 +49,30 @@ function Dashboard() {
     enabled: !!userId,
     queryFn: async () => {
       if (!userId) throw new Error("Session requise");
-      const [members, tx, attendance, top, announcements] = await Promise.all([
+      const [members, attendance, top, announcements] = await Promise.all([
         supabase.from("profiles").select("id", { count: "exact", head: true }).eq("active", true),
-        supabase.from("transactions").select("type, montant"),
         supabase.from("attendance").select("id", { count: "exact", head: true }).eq("member_id", userId),
         supabase.from("profiles").select("prenom, nom, points, badge").eq("is_board", false).order("points", { ascending: false }).limit(5),
         supabase.from("announcements").select("*").order("created_at", { ascending: false }).limit(3),
       ]);
-      const solde = (tx.data ?? []).reduce(
-        (acc, t) => acc + (t.type === "Entrée" ? t.montant : -t.montant),
-        0,
-      );
       return {
         members: members.count ?? 0,
-        solde,
         presences: attendance.count ?? 0,
         top: top.data ?? [],
         announcements: announcements.data ?? [],
       };
     },
+  });
+
+  const { data: cashBalance, isPending: cashLoading, error: cashError } = useQuery({
+    queryKey: ["cash-balance", userId],
+    enabled: perms.canViewCashBalance,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("club_cash_balance");
+      if (error) throw error;
+      return Number(data);
+    },
+    staleTime: 0,
   });
 
   const { data: paidDues = [], isPending: duesLoading, error: duesError } = useQuery({
@@ -90,10 +95,10 @@ function Dashboard() {
   const duesSummary = boardDuesStatus(paidDues);
 
   return (
-    <div className="space-y-7">
-      <section className="border-b border-border pb-6">
-        <p className="text-sm text-muted-foreground">Votre espace membre</p>
-        <h1 className="mt-1 text-2xl font-semibold md:text-3xl">
+    <div className="space-y-8">
+      <section className="dashboard-heading border-b border-border pb-6">
+        <p className="text-sm font-medium text-primary">Tableau de bord</p>
+        <h1 className="mt-2 text-3xl font-semibold md:text-4xl">
           {profile ? fullName(profile) : "Membre ECTT"}
         </h1>
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
@@ -113,11 +118,22 @@ function Dashboard() {
         </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Chiffres du club">
+      {perms.canViewCashBalance && (
+        <section className="cash-summary" aria-label="Solde de la caisse">
+          <div className="flex items-center gap-2 text-sm"><Coins className="size-5" /> Caisse du club</div>
+          <p className="mt-3 break-words text-3xl font-semibold tabular-nums md:text-4xl">
+            {cashError ? "Indisponible" : cashLoading ? "Chargement…" : fcfa(cashBalance ?? 0)}
+          </p>
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-cash-foreground/20 pt-3">
+            <p className="text-sm text-cash-foreground/80">Solde actuel</p>
+            {perms.canViewFinance && <Button asChild variant="ghost" size="sm" className="text-cash-foreground hover:bg-cash-foreground/10 hover:text-cash-foreground"><Link to="/finances">Trésorerie <ArrowUpRight className="size-4" /></Link></Button>}
+          </div>
+          {cashError && <p role="alert" className="mt-2 text-sm">Le solde n’a pas pu être chargé.</p>}
+        </section>
+      )}
+
+      <section className="grid grid-cols-2 gap-5 md:grid-cols-3" aria-label="Chiffres du club">
         <StatCard icon={Users} label="Membres actifs" value={String(stats?.members ?? 0)} />
-        {perms.canViewFinance && (
-          <StatCard icon={Coins} label="Solde caisse" value={fcfa(stats?.solde ?? 0)} />
-        )}
         {!profile?.is_board && (
           <>
             <StatCard icon={CalendarCheck} label="Mes présences" value={String(stats?.presences ?? 0)} />
@@ -126,14 +142,20 @@ function Dashboard() {
         )}
       </section>
 
+      <nav aria-label="Accès rapides" className="grid grid-cols-3 gap-2 border-y border-border py-4">
+        {[{ to: "/messagerie", label: "Messages", icon: MessagesSquare }, { to: "/seances", label: "Séances", icon: CalendarCheck }, { to: "/ressources", label: "Ressources", icon: BookOpen }].map((item) => (
+          <Button key={item.to} asChild variant="ghost" className="h-auto flex-col gap-2 py-3"><Link to={item.to}><item.icon className="size-5 text-primary" /><span className="text-xs sm:text-sm">{item.label}</span></Link></Button>
+        ))}
+      </nav>
+
       {profile?.is_board && (
         <section className="surface-card space-y-4 p-5" aria-label="Mon statut de cotisation">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-2 text-lg font-semibold">
-                <Coins className="size-5 text-gold" /> Ma cotisation du bureau
+                <Coins className="size-5 text-primary" /> Ma cotisation du bureau
               </h2>
-              <p className="mt-1 text-xs text-muted-foreground">{fcfa(BOARD_DUES_AMOUNT)} par mois · dettes comptées depuis le premier paiement</p>
+              <p className="mt-1 text-xs text-muted-foreground">{fcfa(BOARD_DUES_AMOUNT)} par mois</p>
             </div>
             {!duesLoading && !duesError && (
               <span className={`rounded-full px-3 py-1 text-sm font-semibold ${duesSummary.upToDate ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>
@@ -158,7 +180,7 @@ function Dashboard() {
         </section>
       )}
 
-      <div className="grid items-start gap-7 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <section className="surface-card p-5 md:order-2">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <Trophy className="size-5 text-gold" /> Classement des points
@@ -192,7 +214,7 @@ function Dashboard() {
         <div className="mt-3 divide-y divide-border">
           {(stats?.announcements ?? []).map((a) => (
             <article key={a.id} className="py-4 first:pt-0">
-              <h3 className="text-sm font-semibold">{a.title}</h3>
+              <h3 className="text-base font-semibold">{a.title}</h3>
               <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{a.content}</p>
               <p className="mt-2 text-xs text-muted-foreground">{formatDate(a.created_at)}</p>
             </article>
@@ -217,7 +239,7 @@ function StatCard({
   value: string;
 }) {
   return (
-    <div className="min-w-0 border-l-2 border-border pl-4 py-1">
+    <div className="min-w-0 border-l-2 border-primary/40 pl-4 py-1">
       <Icon className="size-4 text-muted-foreground" />
       <p className="mt-2 text-xs text-muted-foreground">{label}</p>
       <p className="mt-1 break-words text-lg font-semibold tabular-nums">{value}</p>

@@ -88,6 +88,7 @@ function Finances() {
       toast.success("Opération enregistrée");
       setForm({ type: "Entrée", montant: "", categorie: "Cotisation", description: "" });
       qc.invalidateQueries({ queryKey: ["transactions"] });
+      qc.invalidateQueries({ queryKey: ["cash-balance"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -109,6 +110,7 @@ function Finances() {
       if (!r) return;
       toast.success(`${r.ok} opération(s) importée(s)${r.skipped ? `, ${r.skipped} ignorée(s)` : ""}`);
       qc.invalidateQueries({ queryKey: ["transactions"] });
+      qc.invalidateQueries({ queryKey: ["cash-balance"] });
     },
     onError: (e: Error) => toast.error(e.message),
     onSettled: () => { if (fileRef.current) fileRef.current.value = ""; },

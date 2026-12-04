@@ -70,6 +70,7 @@ export function BoardDues({ canEdit, userId }: { canEdit: boolean; userId: strin
       qc.invalidateQueries({ queryKey: ["board-dues"] });
       qc.invalidateQueries({ queryKey: ["board-dues-events"] });
       qc.invalidateQueries({ queryKey: ["transactions"] });
+      qc.invalidateQueries({ queryKey: ["cash-balance"] });
       qc.invalidateQueries({ queryKey: ["my-board-dues"] });
     },
     onError: (e: Error) => toast.error(e.message.includes("duplicate") ? "Déjà payée pour ce mois." : e.message),
@@ -88,6 +89,7 @@ export function BoardDues({ canEdit, userId }: { canEdit: boolean; userId: strin
       qc.invalidateQueries({ queryKey: ["board-dues"] });
       qc.invalidateQueries({ queryKey: ["board-dues-events"] });
       qc.invalidateQueries({ queryKey: ["transactions"] });
+      qc.invalidateQueries({ queryKey: ["cash-balance"] });
       qc.invalidateQueries({ queryKey: ["my-board-dues"] });
     },
     onError: (e: Error) => toast.error(e.message),

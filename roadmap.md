@@ -1,5 +1,9 @@
 # Finition professionnelle
 
+- [x] Refaire la navigation et l’accueil avec une identité visuelle plus affirmée.
+- [x] Afficher le solde global à tout le bureau sans élargir l’accès aux opérations.
+- [x] Vérifier les droits et les parcours sur téléphone et ordinateur.
+
 - [x] Harmoniser les couleurs, la typographie et les surfaces sans changer les fonctionnalités.
 - [x] Simplifier la navigation et l’accueil, avec des détails soignés sur téléphone.
 - [x] Vérifier les pages principales, les deux thèmes et la navigation sur téléphone et ordinateur.

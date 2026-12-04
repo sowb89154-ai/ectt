@@ -83,21 +83,32 @@ export function AppShell({ children }: { children: ReactNode }) {
   const mobileNav = nav.filter((item) => ["/", "/stories", "/messagerie", "/membres"].includes(item.to));
 
   return (
-    <div className="min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/95 text-foreground pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
+    <div className="app-frame min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
+      <aside className="app-sidebar hidden md:flex">
+        <Link to="/" className="flex items-center gap-3 px-5 py-7">
+          <img src={logo.url} alt="ECTT" className="size-12 rounded-full object-cover" />
+          <div><p className="font-display text-xl font-semibold">ECTT</p><p className="text-xs text-sidebar-foreground/65">Club Connect</p></div>
+        </Link>
+        <div className="mx-5 mb-4 border-t border-sidebar-foreground/15" />
+        <nav aria-label="Navigation principale" className="flex-1 space-y-1 overflow-y-auto px-3">
+          {nav.map((item) => <Button key={item.to} asChild variant="ghost" className="h-11 w-full justify-start text-sidebar-foreground/70 hover:bg-sidebar-active hover:text-sidebar-foreground"><Link to={item.to} activeProps={{ className: "bg-sidebar-active text-sidebar-foreground font-semibold" }} activeOptions={{ exact: item.to === "/" }}><item.icon className="mr-1 size-5" />{item.label}</Link></Button>)}
+        </nav>
+        <p className="px-5 py-6 text-xs leading-relaxed text-sidebar-foreground/50">English Club<br />Thierry Togola</p>
+      </aside>
+      <header className="app-topbar sticky top-0 z-30 border-b border-border bg-background/95 text-foreground pt-[env(safe-area-inset-top)] backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 md:px-8">
           <img
             src={logo.url}
             alt="Logo English Club Thierry Togola"
-            className="h-10 w-10 shrink-0 rounded-full object-cover"
+            className="h-10 w-10 shrink-0 rounded-full object-cover md:hidden"
           />
           <div className="min-w-0 flex-1">
             <p className="font-display text-lg font-semibold leading-tight">
-              ECTT <span className="hidden md:inline">Club Connect</span>
+              <span className="md:hidden">ECTT</span><span className="hidden md:inline">Espace du club</span>
             </p>
             <p className="text-xs text-muted-foreground">
               <span className="md:hidden">Club Connect</span>
-              <span className="hidden md:inline">English Club Thierry Togola</span>
+              <span className="hidden md:inline">{perms.profile?.prenom} {perms.profile?.nom}</span>
             </p>
           </div>
           {canInstall && (
@@ -162,22 +173,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </AlertDialog>
         </div>
 
-        <nav aria-label="Navigation principale" className="app-desktop-nav mx-auto hidden max-w-5xl gap-4 overflow-x-auto px-4 md:flex">
-          {nav.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className="shrink-0 border-b-2 border-transparent py-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
-              activeProps={{ className: "border-primary text-foreground font-semibold" }}
-              activeOptions={{ exact: item.to === "/" }}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl px-4 py-6 md:py-8">{children}</main>
+      <main className="app-main px-4 py-6 md:px-8 md:py-10"><div className="mx-auto max-w-6xl">{children}</div></main>
 
       <nav aria-label="Navigation mobile" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <div className="mx-auto flex max-w-5xl">
