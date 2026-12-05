@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
+import { PageHeading } from "@/components/PageHeading";
 import { FileAttachment } from "@/components/FileAttachment";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -127,26 +128,24 @@ function Ressources() {
 
   return (
     <div className="space-y-5">
-      <h1 className="flex items-center gap-2 text-2xl font-bold">
-        <BookOpen className="size-6 text-primary" /> Ressources
-      </h1>
+      <PageHeading title="Ressources" icon={BookOpen} />
 
       <div className="grid gap-3 md:grid-cols-2">
         {resources.map((r) => (
-          <article key={r.id} className="surface-card p-4">
+          <article key={r.id} className="surface-card list-card p-5">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h2 className="truncate text-sm font-semibold">{r.titre}</h2>
+                <h2 className="text-base font-semibold">{r.titre}</h2>
                 <p className="text-xs text-muted-foreground">
                   {r.categorie} · {r.format}
                 </p>
               </div>
               {r.validated ? (
-                <span className="rounded-full bg-success/15 px-2 py-0.5 text-[11px] text-success">
+                <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-[11px] text-success">
                   Validée
                 </span>
               ) : (
-                <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+                <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
                   En attente
                 </span>
               )}

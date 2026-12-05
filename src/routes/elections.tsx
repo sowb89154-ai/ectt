@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
+import { PageHeading } from "@/components/PageHeading";
+import { Vote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/ectt";
@@ -67,7 +69,7 @@ function Elections() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Élections</h1>
+      <PageHeading title="Élections" icon={Vote} />
       {(data?.elections ?? []).map((el) => {
         const cands = (data?.candidates ?? []).filter((c) => c.election_id === el.id);
         const total = cands.reduce((a, c) => a + c.votes, 0) || 1;
@@ -86,7 +88,7 @@ function Elections() {
             </div>
             <ul className="mt-3 space-y-3">
               {cands.map((c) => (
-                <li key={c.id}>
+                <li key={c.id} className="surface-card list-card p-4">
                   <div className="flex items-center justify-between gap-3 text-sm">
                     <span className="font-medium">{c.nom}</span>
                     <span className="text-muted-foreground">{c.votes} voix</span>

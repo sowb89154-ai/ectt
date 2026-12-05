@@ -9,6 +9,7 @@ import {
   Users,
 } from "lucide-react";
 import { RequireAuth } from "@/components/RequireAuth";
+import { PageHeading } from "@/components/PageHeading";
 import { MemberAvatar } from "@/components/MemberAvatar";
 import { FileAttachment } from "@/components/FileAttachment";
 import { Button } from "@/components/ui/button";
@@ -175,18 +176,13 @@ function PoleSpace() {
         </Link>
       </Button>
 
-      <header className="surface-card p-5">
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <Layers className="size-6 text-primary" /> {pole.nom}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{pole.description}</p>
-      </header>
+      <PageHeading title={pole.nom} icon={Layers}><p>{pole.description}</p></PageHeading>
 
       <section>
         <h2 className="mb-2 text-lg font-semibold">Modules du pôle</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {modules.map((m) => (
-            <Link key={`${m.to}-${m.label}`} to={m.to} className="surface-card p-4 transition hover:bg-muted">
+            <Link key={`${m.to}-${m.label}`} to={m.to} className="surface-card list-card p-5 transition hover:bg-muted">
               <p className="font-semibold">{m.label}</p>
               <p className="text-xs text-muted-foreground">{m.desc}</p>
             </Link>

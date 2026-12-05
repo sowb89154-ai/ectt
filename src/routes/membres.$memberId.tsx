@@ -111,11 +111,11 @@ function MemberProfile() {
         </Link>
       </Button>
 
-      <section className="surface-card flex items-center gap-4 p-4">
+      <section className="flex items-start gap-4 border-b border-border pb-5">
         <MemberAvatar photoUrl={member.photo_url} name={fullName(member)} className="size-16 text-xl" />
         <div className="min-w-0 flex-1">
-          <h1 className="flex items-center gap-2 text-xl font-bold">
-            <span className="truncate">{fullName(member)}</span>
+          <h1 className="flex items-center gap-2 text-xl font-semibold">
+            <span>{fullName(member)}</span>
             {isBoardMember && <Crown className="size-4 shrink-0 text-gold" />}
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -154,7 +154,7 @@ function MemberProfile() {
         <h2 className="text-sm font-semibold">Historique des points</h2>
         <ul className="mt-2 space-y-2">
           {pointEvents.map((e) => (
-            <li key={e.id} className="flex items-center justify-between gap-3 text-sm">
+            <li key={e.id} className="surface-card list-card flex items-center justify-between gap-3 p-4 text-sm">
               <div className="min-w-0">
                 <p className="truncate">{e.reason}</p>
                 <p className="text-xs text-muted-foreground">

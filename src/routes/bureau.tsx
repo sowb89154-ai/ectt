@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { AccessDenied, RequireAuth } from "@/components/RequireAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { PageHeading } from "@/components/PageHeading";
 import { Input } from "@/components/ui/input";
 import { fullName, logAudit, useDepartments, usePermissions } from "@/lib/ectt";
 
@@ -105,19 +106,17 @@ function Bureau() {
 
   return (
     <div className="space-y-5">
-      <h1 className="flex items-center gap-2 text-2xl font-bold">
-        <Crown className="size-6 text-gold" /> Bureau exécutif
-      </h1>
+      <PageHeading title="Bureau exécutif" icon={Crown} />
 
       <div className="grid gap-3 md:grid-cols-2">
         {members.map((m) => (
-          <article key={m.id} className="surface-card flex items-center gap-3 p-4">
+          <article key={m.id} className="surface-card list-card flex items-center gap-3 p-5">
             <div className="flex size-11 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
               {(m.prenom[0] ?? "") + (m.nom[0] ?? "")}
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{fullName(m)}</p>
-              <p className="truncate text-xs text-muted-foreground">{m.fonction}</p>
+              <p className="mt-1 text-xs font-medium text-primary">{m.fonction}</p>
               <p className="truncate text-xs text-muted-foreground">
                 {departments.find((d) => d.id === m.department_id)?.nom ?? "Sans pôle"}
               </p>

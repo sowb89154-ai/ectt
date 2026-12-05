@@ -3,6 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
+import { PageHeading } from "@/components/PageHeading";
+import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ATTACHMENT_ACCEPT, uploadAttachment } from "@/lib/media";
 import { Input } from "@/components/ui/input";
@@ -123,7 +125,7 @@ function Admin() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-bold">Centre d&apos;administration</h1>
+      <PageHeading title="Administration" icon={ShieldCheck} />
 
       {perms.canManagePoints && (
       <section className="surface-card space-y-3 p-4">

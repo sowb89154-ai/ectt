@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/PageHeading";
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -123,17 +124,15 @@ function Profil() {
 
   return (
     <div className="space-y-4">
-      <h1 className="flex items-center gap-2 text-2xl font-bold">
-        <UserRound className="size-6 text-primary" /> Mon profil
-      </h1>
+      <PageHeading title="Mon profil" icon={UserRound} />
 
-      <div className="surface-card flex items-center gap-4 p-4">
+      <div className="surface-card flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center">
         <MemberAvatar
           photoUrl={profile?.photo_url}
           name={profile ? fullName(profile) : "Membre"}
           className="size-20"
         />
-        <div className="space-y-1.5">
+        <div className="min-w-0 w-full space-y-1.5">
           <Label htmlFor="photo">Photo de profil</Label>
           <Input
             id="photo"

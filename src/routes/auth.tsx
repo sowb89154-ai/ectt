@@ -190,7 +190,7 @@ function AuthPage() {
           </p>
         </div>
 
-        <form onSubmit={submit} className="mt-6 space-y-3">
+        <form onSubmit={submit} className="mt-6 space-y-3 border-t border-border pt-6">
           {signup && (
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">

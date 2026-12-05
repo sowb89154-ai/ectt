@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/PageHeading";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -125,15 +126,13 @@ function Seances() {
 
   return (
     <div className="space-y-5">
-      <h1 className="flex items-center gap-2 text-2xl font-bold">
-        <CalendarCheck className="size-6 text-primary" /> Séances
-      </h1>
+      <PageHeading title="Séances" icon={CalendarCheck} />
 
-      <ul className="space-y-2">
+      <ul className="grid gap-3 md:grid-cols-2">
         {sessions.map((s) => (
-          <li key={s.id} className="surface-card p-4">
-            <p className="text-sm font-semibold">{s.titre}</p>
-            <p className="text-xs text-muted-foreground">
+          <li key={s.id} className="surface-card list-card p-5">
+            <h2 className="text-base font-semibold">{s.titre}</h2>
+            <p className="mt-2 text-xs text-muted-foreground">
               {formatDate(s.session_date)} · {s.lieu || "Lieu à confirmer"}
             </p>
           </li>

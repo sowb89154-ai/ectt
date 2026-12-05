@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
+import { PageHeading } from "@/components/PageHeading";
 import { VoiceRecorder } from "@/components/VoiceRecorder";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MemberAvatar } from "@/components/MemberAvatar";
@@ -473,14 +474,9 @@ function Messagerie() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <MessagesSquare className="size-6 text-primary" /> Messages
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">Vos conversations du club, en temps réel.</p>
-      </div>
+      <PageHeading title="Messages" icon={MessagesSquare} />
 
-      <div className="surface-card grid h-[calc(100dvh-15rem)] min-h-[300px] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-2xl md:h-[700px] md:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="surface-card grid h-[calc(100dvh-15rem)] min-h-[300px] grid-rows-[minmax(0,1fr)] overflow-hidden md:h-[700px] md:grid-cols-[320px_minmax(0,1fr)]">
         <aside
           className={cn(
             "min-h-0 flex-col border-r border-border bg-card",

@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Layers, Lock } from "lucide-react";
 import { RequireAuth } from "@/components/RequireAuth";
+import { PageHeading } from "@/components/PageHeading";
+import { Button } from "@/components/ui/button";
 import { useDepartments, usePermissions } from "@/lib/ectt";
 
 export const Route = createFileRoute("/poles/")({
@@ -35,14 +37,7 @@ function Poles() {
 
   return (
     <div className="space-y-5">
-      <header>
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <Layers className="size-6 text-primary" /> Les pôles
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Chaque pôle dispose de son espace : missions, agenda des séances et ressources.
-        </p>
-      </header>
+      <PageHeading title="Les pôles" icon={Layers} />
 
       {isLoading && <p className="text-sm text-muted-foreground">Chargement des pôles…</p>}
       {isError && (
@@ -51,15 +46,15 @@ function Poles() {
         </p>
       )}
 
-      <ul className="space-y-3">
+      <ul className="grid items-start gap-4 lg:grid-cols-2">
         {actifs.map((d) => {
           const mine = perms.profile?.department_id === d.id;
           const open = mine || perms.isBoard;
           return (
-            <li key={d.id} className="surface-card p-4">
+            <li key={d.id} className="surface-card list-card p-5">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{d.nom}</p>
+                  <h2 className="font-display text-base font-semibold">{d.nom}</h2>
                   <p className="mt-0.5 text-sm text-muted-foreground">{d.description}</p>
                 </div>
                 {mine && (
@@ -68,22 +63,20 @@ function Poles() {
                   </span>
                 )}
               </div>
-              <div className="mt-3 flex flex-wrap items-center gap-4">
-                <Link
+              <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-4">
+                <Button asChild variant="outline" size="sm"><Link
                   to="/poles/$poleId/details"
                   params={{ poleId: d.id }}
-                  className="inline-flex text-sm font-semibold text-primary underline-offset-4 hover:underline"
                 >
-                  Voir la fiche du pôle
-                </Link>
+                  Fiche du pôle
+                </Link></Button>
                 {open ? (
-                  <Link
+                  <Button asChild variant="secondary" size="sm"><Link
                     to="/poles/$poleId"
                     params={{ poleId: d.id }}
-                    className="inline-flex text-sm font-semibold text-primary underline-offset-4 hover:underline"
                   >
-                    Ouvrir l'espace du pôle
-                  </Link>
+                    Espace du pôle
+                  </Link></Button>
                 ) : (
                   <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Lock className="size-3.5" /> Espace réservé aux membres de ce pôle

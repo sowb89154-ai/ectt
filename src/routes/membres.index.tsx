@@ -2,7 +2,8 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Crown, Pencil, Search, Trash2, UserMinus, UserPlus, X } from "lucide-react";
+import { Crown, Pencil, Search, Trash2, UserMinus, UserPlus, Users, X } from "lucide-react";
+import { PageHeading } from "@/components/PageHeading";
 import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
 import { Button } from "@/components/ui/button";
@@ -252,7 +253,7 @@ function Membres() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Membres</h1>
+      <PageHeading title="Membres" icon={Users} />
       {perms.canManageBoard && (
         <p className="text-xs text-muted-foreground">
           En tant que président, vous pouvez modifier une fiche, gérer le bureau,
@@ -282,7 +283,7 @@ function Membres() {
         </p>
       )}
 
-      <ul className="space-y-2">
+      <ul className="grid items-start gap-3 xl:grid-cols-2">
         {filtered.map((m) => {
           const roles = rolesOf(m.id);
           const inBoard =
@@ -305,7 +306,7 @@ function Membres() {
             targetFonctions: [m.fonction],
           });
           return (
-            <li key={m.id} className="surface-card p-3">
+            <li key={m.id} className="surface-card list-card p-4">
               <Link
                 to="/membres/$memberId"
                 params={{ memberId: m.id }}
@@ -330,7 +331,7 @@ function Membres() {
                 {!m.is_board && (
                   <div className="text-right">
                     <p className="text-sm font-semibold">{m.points} pts</p>
-                    <p className="text-xs text-gold-foreground">{m.badge}</p>
+                    <p className="mt-1 rounded-full bg-gold px-2 py-0.5 text-xs text-gold-foreground">{m.badge}</p>
                   </div>
                 )}
               </Link>

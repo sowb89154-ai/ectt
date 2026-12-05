@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
+import { PageHeading } from "@/components/PageHeading";
 import { MemberAvatar } from "@/components/MemberAvatar";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -196,13 +197,8 @@ function Stories() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold">
-            <Sparkles className="size-6 text-gold" /> Stories
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">Les moments du club, pendant 24 h.</p>
-        </div>
-        <Button onClick={() => setCreateOpen(true)} className="rounded-full">
+        <PageHeading title="Stories" icon={Sparkles} />
+        <Button onClick={() => setCreateOpen(true)}>
           <Plus className="size-4" /> Créer
         </Button>
       </div>

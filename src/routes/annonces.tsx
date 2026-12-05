@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Megaphone, Send } from "lucide-react";
 import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
+import { PageHeading } from "@/components/PageHeading";
 import { FileAttachment } from "@/components/FileAttachment";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -98,7 +99,7 @@ function Annonces() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Annonces</h1>
+      <PageHeading title="Annonces" icon={Megaphone} />
 
       {perms.canAnnounce && (
         <section className="surface-card space-y-3 p-5">
@@ -143,7 +144,7 @@ function Annonces() {
         <p className="text-sm text-destructive">Impossible de charger les annonces.</p>
       )}
       {items.map((a) => (
-        <article key={a.id} className="surface-card p-4">
+        <article key={a.id} className="surface-card list-card p-5">
           <div className="flex items-center gap-2">
             <Megaphone className="size-4 text-primary" />
             <h2 className="text-base font-semibold">{a.title}</h2>
@@ -158,7 +159,7 @@ function Annonces() {
               />
             </div>
           )}
-          <p className="mt-3 text-xs text-muted-foreground">{formatDate(a.created_at)}</p>
+          <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">{formatDate(a.created_at)}</p>
         </article>
       ))}
       {!items.length && (

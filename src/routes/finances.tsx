@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDownRight, ArrowUpRight, Download, FileText, Upload, Wallet } from "lucide-react";
 import { parseTransactions, toCsv } from "@/lib/treasury-csv";
 import { buildTreasuryPdf } from "@/lib/treasury-pdf";
+import { PageHeading } from "@/components/PageHeading";
 
 function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -135,9 +136,7 @@ function Finances() {
 
   return (
     <div className="space-y-4">
-      <h1 className="flex items-center gap-2 text-2xl font-bold">
-        <Wallet className="size-6 text-primary" /> Trésorerie
-      </h1>
+      <PageHeading title="Trésorerie" icon={Wallet} />
 
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" disabled={!tx.length}
@@ -163,18 +162,18 @@ function Finances() {
         </p>
       )}
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="surface-card p-4">
           <p className="text-xs text-muted-foreground">Entrées</p>
-          <p className="text-sm font-semibold text-success">{fcfa(entrees)}</p>
+          <p className="mt-2 text-xl font-semibold tabular-nums text-success">{fcfa(entrees)}</p>
         </div>
         <div className="surface-card p-4">
           <p className="text-xs text-muted-foreground">Dépenses</p>
-          <p className="text-sm font-semibold text-destructive">{fcfa(depenses)}</p>
+          <p className="mt-2 text-xl font-semibold tabular-nums text-destructive">{fcfa(depenses)}</p>
         </div>
         <div className="surface-card p-4">
           <p className="text-xs text-muted-foreground">Solde</p>
-          <p className="text-sm font-semibold">{fcfa(entrees - depenses)}</p>
+          <p className="mt-2 text-xl font-semibold tabular-nums">{fcfa(entrees - depenses)}</p>
         </div>
       </div>
 
@@ -184,7 +183,7 @@ function Finances() {
         {tx.map((t) => {
           const entree = t.type === "Entrée";
           return (
-            <li key={t.id} className="surface-card flex items-center gap-3 p-3">
+            <li key={t.id} className="surface-card list-card flex flex-wrap items-center gap-3 p-4">
               <span
                 className={`flex size-9 items-center justify-center rounded-full ${
                   entree ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"

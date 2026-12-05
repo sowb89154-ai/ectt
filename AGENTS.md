@@ -15,4 +15,5 @@
 - Message replies reference a message in the same conversation, enforced by a database trigger; reactions use RLS and soft toggles for filtered live updates.
 - Voice recording uses the browser MediaRecorder with stopped microphone tracks, a two-minute cap and a preview before sending.
 - Keep shared visual treatments in global semantic tokens and AppShell; page sections are unframed and individual content uses restrained cards so modules stay visually consistent.
+- Use PageHeading for module titles and shared list-card treatments for repeated records; consistent visual hierarchy must not alter module permissions or workflows.
 - Expose the cash total through the caller-authorized aggregate RPC only; never widen transaction SELECT policies to display a balance. Invalidate the cash-balance query after treasury mutations.

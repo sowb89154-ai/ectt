@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { RequireAuth } from "@/components/RequireAuth";
+import { PageHeading } from "@/components/PageHeading";
 import { MemberAvatar } from "@/components/MemberAvatar";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -154,12 +155,7 @@ function PoleDetails() {
         </Link>
       </Button>
 
-      <header className="surface-card p-5">
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <Layers className="size-6 text-primary" /> {pole.nom}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{pole.description}</p>
-      </header>
+      <PageHeading title={pole.nom} icon={Layers}><p>{pole.description}</p></PageHeading>
 
       <section className="surface-card p-5">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
