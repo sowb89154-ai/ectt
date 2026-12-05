@@ -100,11 +100,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <img
             src={logo.url}
             alt="Logo English Club Thierry Togola"
-            className="h-10 w-10 shrink-0 rounded-full object-cover md:hidden"
+            className="h-10 w-10 shrink-0 rounded-full border border-gold/60 object-cover md:hidden"
           />
           <div className="min-w-0 flex-1">
             <p className="font-display text-lg font-semibold leading-tight">
-              <span className="md:hidden">ECTT</span><span className="hidden md:inline">Espace du club</span>
+              <span className="md:hidden">ECTT</span><span className="hidden md:inline">ECTT Club Connect</span>
             </p>
             <p className="text-xs text-muted-foreground">
               <span className="md:hidden">Club Connect</span>

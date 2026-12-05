@@ -1,3 +1,9 @@
+# Style inspiré de la V1
+
+- [x] Reprendre les couleurs, la typographie et les cartes de la V1 sans restaurer son ancienne structure.
+- [x] Conserver les fonctionnalités et la visibilité du solde pour le bureau.
+- [x] Vérifier les pages sur téléphone et ordinateur dans les deux thèmes.
+
 # Finition professionnelle
 
 - [x] Refaire la navigation et l’accueil avec une identité visuelle plus affirmée.

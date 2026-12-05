@@ -47,7 +47,7 @@
   --color-sidebar-active: var(--sidebar-active);
   --color-cash: var(--cash);
   --color-cash-foreground: var(--cash-foreground);
-  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --shadow-card: 0 1px 2px oklch(0.3 0.06 155 / 0.06), 0 8px 24px oklch(0.3 0.06 155 / 0.08);
   --shadow-raise: 0 12px 36px oklch(0.3 0.06 155 / 0.16);
@@ -60,18 +60,18 @@
   --cash: oklch(0.37 0.08 156);
   --cash-foreground: oklch(0.98 0.008 150);
   --radius: 0.5rem;
-  --background: oklch(0.975 0.002 150);
-  --foreground: oklch(0.23 0.008 155);
+  --background: oklch(0.985 0.008 140);
+  --foreground: oklch(0.23 0.045 155);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.23 0.045 155);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.23 0.045 155);
   --primary: oklch(0.41 0.093 156);
   --primary-foreground: oklch(0.98 0.01 140);
-  --secondary: oklch(0.95 0.006 150);
+  --secondary: oklch(0.95 0.025 150);
   --secondary-foreground: oklch(0.32 0.06 155);
-  --muted: oklch(0.95 0.003 150);
-  --muted-foreground: oklch(0.48 0.01 155);
+  --muted: oklch(0.955 0.015 150);
+  --muted-foreground: oklch(0.48 0.025 155);
   --accent: oklch(0.93 0.05 150);
   --accent-foreground: oklch(0.3 0.07 155);
   --destructive: oklch(0.55 0.2 25);
@@ -79,8 +79,8 @@
   --gold: oklch(0.82 0.16 88);
   --gold-foreground: oklch(0.26 0.06 90);
   --success: oklch(0.66 0.16 152);
-  --border: oklch(0.88 0.005 150);
-  --input: oklch(0.85 0.005 150);
+  --border: oklch(0.9 0.02 150);
+  --input: oklch(0.86 0.02 150);
   --ring: oklch(0.55 0.11 155);
   --chart-1: oklch(0.41 0.093 156);
   --chart-2: oklch(0.82 0.16 88);
@@ -93,19 +93,19 @@
 }
 
 .dark {
-  --background: oklch(0.205 0.004 155);
+  --background: oklch(0.19 0.015 155);
   --foreground: oklch(0.96 0.01 140);
-  --card: oklch(0.25 0.005 155);
+  --card: oklch(0.245 0.018 155);
   --card-foreground: oklch(0.96 0.01 140);
-  --popover: oklch(0.24 0.005 155);
+  --popover: oklch(0.245 0.018 155);
   --popover-foreground: oklch(0.96 0.01 140);
   --primary: oklch(0.72 0.16 152);
   --primary-foreground: oklch(0.19 0.04 155);
-  --secondary: oklch(0.28 0.008 155);
+  --secondary: oklch(0.29 0.035 155);
   --secondary-foreground: oklch(0.95 0.01 140);
-  --muted: oklch(0.26 0.005 155);
+  --muted: oklch(0.28 0.02 155);
   --muted-foreground: oklch(0.74 0.008 150);
-  --accent: oklch(0.29 0.016 155);
+  --accent: oklch(0.32 0.04 155);
   --accent-foreground: oklch(0.95 0.01 140);
   --destructive: oklch(0.65 0.19 25);
   --destructive-foreground: oklch(0.98 0.01 140);
@@ -149,6 +149,7 @@
   background-color: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
 }
 
 @utility hero-gradient {
@@ -200,6 +201,29 @@ main header.surface-card {
     color: var(--cash-foreground);
     padding: 24px;
     border-left: 4px solid var(--gold);
+  }
+  .app-topbar { border-top: 3px solid var(--gold); }
+  .dashboard-stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    padding: 20px;
+    min-height: 150px;
+  }
+  .dashboard-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--primary);
+  }
+  .dashboard-stat:last-child .dashboard-stat-icon {
+    background: var(--gold);
+    color: var(--gold-foreground);
   }
   @media (min-width: 768px) {
     .app-topbar, .app-main { margin-left: 232px; width: calc(100% - 232px); }

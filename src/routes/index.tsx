@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { RequireAuth } from "@/components/RequireAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { BOARD_DUES_AMOUNT, BOARD_DUES_CATEGORY, boardDuesStatus } from "@/lib/board-dues";
+import logo from "@/assets/ectt_logo.png.asset.json";
 import {
   fcfa,
   formatDate,
@@ -97,10 +98,16 @@ function Dashboard() {
   return (
     <div className="space-y-8">
       <section className="dashboard-heading border-b border-border pb-6">
-        <p className="text-sm font-medium text-primary">Tableau de bord</p>
-        <h1 className="mt-2 text-3xl font-semibold md:text-4xl">
-          {profile ? fullName(profile) : "Membre ECTT"}
-        </h1>
+        <div className="flex items-center gap-4">
+          <img src={logo.url} alt="ECTT" className="hidden size-20 shrink-0 rounded-full border-2 border-gold/60 object-cover sm:block" />
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-primary">English Club Thierry Togola</p>
+            <h1 className="mt-2 text-2xl font-semibold md:text-3xl">
+              Bonjour, {profile?.prenom || "Membre ECTT"}
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">Let&apos;s move with the world</p>
+          </div>
+        </div>
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
           {!profile?.is_board && (
             <>
@@ -132,7 +139,7 @@ function Dashboard() {
         </section>
       )}
 
-      <section className="grid grid-cols-2 gap-5 md:grid-cols-3" aria-label="Chiffres du club">
+      <section className={`grid gap-3 sm:gap-5 ${profile?.is_board ? "grid-cols-1 sm:max-w-sm" : "grid-cols-2 md:grid-cols-3"}`} aria-label="Chiffres du club">
         <StatCard icon={Users} label="Membres actifs" value={String(stats?.members ?? 0)} />
         {!profile?.is_board && (
           <>
@@ -142,9 +149,9 @@ function Dashboard() {
         )}
       </section>
 
-      <nav aria-label="Accès rapides" className="grid grid-cols-3 gap-2 border-y border-border py-4">
+      <nav aria-label="Accès rapides" className="grid grid-cols-3 gap-3 py-1">
         {[{ to: "/messagerie", label: "Messages", icon: MessagesSquare }, { to: "/seances", label: "Séances", icon: CalendarCheck }, { to: "/ressources", label: "Ressources", icon: BookOpen }].map((item) => (
-          <Button key={item.to} asChild variant="ghost" className="h-auto flex-col gap-2 py-3"><Link to={item.to}><item.icon className="size-5 text-primary" /><span className="text-xs sm:text-sm">{item.label}</span></Link></Button>
+          <Button key={item.to} asChild variant="outline" className="h-auto flex-col gap-2 bg-card py-4"><Link to={item.to}><item.icon className="size-5 text-primary" /><span className="text-xs sm:text-sm">{item.label}</span></Link></Button>
         ))}
       </nav>
 
@@ -191,7 +198,7 @@ function Dashboard() {
               key={`${m.prenom}-${m.nom}-${i}`}
               className="flex items-center gap-3 border-b border-border py-3"
             >
-              <span className="flex size-7 items-center justify-center text-sm font-semibold text-muted-foreground">
+              <span className={`flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${i === 0 ? "bg-gold text-gold-foreground" : "bg-secondary text-secondary-foreground"}`}>
                 {i + 1}
               </span>
               <span className="flex-1 truncate text-sm font-medium">{fullName(m)}</span>
@@ -211,9 +218,9 @@ function Dashboard() {
             <Link to="/annonces" aria-label="Toutes les annonces"><ArrowUpRight /></Link>
           </Button>
         </div>
-        <div className="mt-3 divide-y divide-border">
+        <div className="mt-4 space-y-3">
           {(stats?.announcements ?? []).map((a) => (
-            <article key={a.id} className="py-4 first:pt-0">
+            <article key={a.id} className="surface-card border-l-2 border-l-primary p-4">
               <h3 className="text-base font-semibold">{a.title}</h3>
               <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{a.content}</p>
               <p className="mt-2 text-xs text-muted-foreground">{formatDate(a.created_at)}</p>
@@ -239,10 +246,10 @@ function StatCard({
   value: string;
 }) {
   return (
-    <div className="min-w-0 border-l-2 border-primary/40 pl-4 py-1">
-      <Icon className="size-4 text-muted-foreground" />
-      <p className="mt-2 text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 break-words text-lg font-semibold tabular-nums">{value}</p>
+    <div className="dashboard-stat min-w-0">
+      <span className="dashboard-stat-icon"><Icon className="size-5" /></span>
+      <p className="mt-3 text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 break-words text-xl font-semibold tabular-nums">{value}</p>
     </div>
   );
 }
