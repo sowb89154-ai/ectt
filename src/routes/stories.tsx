@@ -196,19 +196,22 @@ function Stories() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <PageHeading title="Stories" icon={Sparkles} />
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="size-4" /> Créer
-        </Button>
-      </div>
+      <PageHeading
+        title="Stories"
+        icon={Sparkles}
+        action={
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus className="size-4" /> Créer
+          </Button>
+        }
+      />
 
-      <section aria-label="Stories à regarder" className="surface-card overflow-hidden py-5">
-        <div className="flex gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <section aria-label="Stories à regarder" className="overflow-hidden py-5">
+        <div className="flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <Button variant="ghost"
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="h-auto whitespace-normal flex w-[76px] shrink-0 flex-col items-center gap-2"
+            className="flex h-auto w-[76px] shrink-0 flex-col items-center gap-2 whitespace-normal px-0 py-0 md:h-auto"
           >
             <span className="relative">
               <MemberAvatar
@@ -231,7 +234,7 @@ function Stories() {
                 type="button"
                 key={group.authorId}
                 onClick={() => first && setActiveStoryId(first.id)}
-                className="group h-auto whitespace-normal flex w-[76px] shrink-0 flex-col items-center gap-2"
+                className="group flex h-auto w-[76px] shrink-0 flex-col items-center gap-2 whitespace-normal px-0 py-0 md:h-auto"
                 aria-label={`Voir les stories de ${author ? fullName(author) : "ce membre"}`}
               >
                 <span className="rounded-full bg-gradient-to-br from-gold via-primary to-accent p-[3px] transition-transform group-hover:scale-105">

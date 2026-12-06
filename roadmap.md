@@ -1,7 +1,7 @@
 # Style inspiré de la V1
 
-- [ ] Harmoniser les titres, cartes et listes des autres pages sans changer leurs fonctions.
-- [ ] Vérifier les pages harmonisées à 360 px et sur ordinateur, en clair et sombre.
+- [x] Harmoniser les titres, cartes et listes des autres pages sans changer leurs fonctions.
+- [x] Vérifier les pages harmonisées à 360 px et sur ordinateur, en clair et sombre.
 - [x] Reprendre les couleurs, la typographie et les cartes de la V1 sans restaurer son ancienne structure.
 - [x] Conserver les fonctionnalités et la visibilité du solde pour le bureau.
 - [x] Vérifier les pages sur téléphone et ordinateur dans les deux thèmes.
