@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   LayoutDashboard,
   Users,
@@ -39,9 +39,12 @@ import {
 import { usePermissions } from "@/lib/ectt";
 import { useInstallPrompt } from "@/lib/pwa";
 import { NotificationsBell } from "@/components/NotificationsBell";
+import { cn } from "@/lib/utils";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const messaging = pathname === "/messagerie";
   const perms = usePermissions();
   const { canInstall, install } = useInstallPrompt();
   const [dark, setDark] = useState(true);
@@ -83,7 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const mobileNav = nav.filter((item) => ["/", "/stories", "/messagerie", "/membres"].includes(item.to));
 
   return (
-    <div className="app-frame min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
+    <div className={cn("app-frame min-h-screen bg-background pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0", messaging && "pb-0")}>
       <aside className="app-sidebar hidden md:flex">
         <Link to="/" className="flex items-center gap-3 px-5 py-7">
           <img src={logo.url} alt="ECTT" className="size-12 rounded-full object-cover" />
@@ -95,7 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <p className="px-5 py-6 text-xs leading-relaxed text-sidebar-foreground/50">English Club<br />Thierry Togola</p>
       </aside>
-      <header className="app-topbar sticky top-0 z-30 border-b border-border bg-background/95 text-foreground pt-[env(safe-area-inset-top)] backdrop-blur">
+      <header className={cn("app-topbar sticky top-0 z-30 border-b border-border bg-background/95 text-foreground pt-[env(safe-area-inset-top)] backdrop-blur", messaging && "hidden md:block")}>
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 md:px-8">
           <img
             src={logo.url}
@@ -175,9 +178,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       </header>
 
-      <main className="app-main px-4 py-6 md:px-8 md:py-10"><div className="mx-auto max-w-6xl">{children}</div></main>
+      <main className={cn("app-main px-4 py-6 md:px-8 md:py-10", messaging && "px-0 py-0 md:px-8 md:py-10")}>
+        <div className={cn("mx-auto max-w-6xl", messaging && "max-w-none md:max-w-6xl")}>{children}</div>
+      </main>
 
-      <nav aria-label="Navigation mobile" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav aria-label="Navigation mobile" className={cn("fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden", messaging && "hidden")}>
         <div className="mx-auto flex max-w-5xl">
           {mobileNav.map((item) => (
             <Link

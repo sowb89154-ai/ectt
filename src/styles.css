@@ -42,6 +42,8 @@
   --color-story-viewer: var(--story-viewer);
   --color-story-viewer-foreground: var(--story-viewer-foreground);
   --color-chat-canvas: var(--chat-canvas);
+  --color-chat-outgoing: var(--chat-outgoing);
+  --color-chat-outgoing-foreground: var(--chat-outgoing-foreground);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-active: var(--sidebar-active);
@@ -90,6 +92,8 @@
   --story-viewer: oklch(0.16 0.025 155);
   --story-viewer-foreground: oklch(0.98 0.01 140);
   --chat-canvas: oklch(0.96 0.018 150);
+  --chat-outgoing: oklch(0.88 0.075 155);
+  --chat-outgoing-foreground: oklch(0.25 0.055 155);
 }
 
 .dark {
@@ -118,6 +122,8 @@
   --story-viewer: oklch(0.13 0.025 155);
   --story-viewer-foreground: oklch(0.98 0.01 140);
   --chat-canvas: oklch(0.19 0.006 155);
+  --chat-outgoing: oklch(0.35 0.065 155);
+  --chat-outgoing-foreground: oklch(0.97 0.01 140);
 }
 
 @layer base {
@@ -172,6 +178,8 @@
 
 @utility chat-pattern {
   background-color: var(--color-chat-canvas);
+  background-image: radial-gradient(color-mix(in oklab, var(--primary) 9%, transparent) 0.7px, transparent 0.7px);
+  background-size: 18px 18px;
 }
 
 /* Override the legacy card utility on page sections, not on individual items. */

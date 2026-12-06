@@ -5,13 +5,13 @@ import {
   ArrowLeft,
   Check,
   CheckCheck,
+  ChevronDown,
   FileText,
   Hash,
   Loader2,
   LockKeyhole,
   MessagesSquare,
   Reply,
-  SmilePlus,
   Paperclip,
   Search,
   Send,
@@ -121,12 +121,13 @@ function Messagerie() {
   const qc = useQueryClient();
   const [channel, setChannel] = useState<MessageChannel>("general");
   const [peer, setPeer] = useState<string | null>(null);
-  const [mobileListOpen, setMobileListOpen] = useState(false);
+  const [mobileListOpen, setMobileListOpen] = useState(true);
   const [search, setSearch] = useState("");
   const [text, setText] = useState("");
   const [replyTo, setReplyTo] = useState<MessageRow | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const { data: members = [] } = useQuery({
@@ -380,6 +381,13 @@ function Messagerie() {
     requestAnimationFrame(() => container.scrollTo({ top: container.scrollHeight, behavior: "smooth" }));
   }, [messages.length, channel, peer]);
 
+  useEffect(() => {
+    const composer = composerRef.current;
+    if (!composer) return;
+    composer.style.height = "auto";
+    composer.style.height = `${Math.min(composer.scrollHeight, 128)}px`;
+  }, [text]);
+
   const send = useMutation({
     mutationFn: async () => {
       const userId = perms.userId;
@@ -473,10 +481,12 @@ function Messagerie() {
         : channels.find((item) => item.key === channel)?.description;
 
   return (
-    <div className="space-y-4">
-      <PageHeading title="Messages" icon={MessagesSquare} />
+    <div className="h-[100dvh] min-h-0 md:h-auto md:space-y-4">
+      <div className="hidden md:block">
+        <PageHeading title="Messages" icon={MessagesSquare} />
+      </div>
 
-      <div className="surface-card grid h-[calc(100dvh-15rem)] min-h-[300px] grid-rows-[minmax(0,1fr)] overflow-hidden md:h-[700px] md:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)] overflow-hidden bg-card md:surface-card md:h-[calc(100dvh-15rem)] md:min-h-[480px] md:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]">
         <aside
           className={cn(
             "min-h-0 flex-col border-r border-border bg-card",
@@ -484,18 +494,28 @@ function Messagerie() {
             "md:flex",
           )}
         >
-          <div className="border-b border-border p-3">
-            <div className="relative">
+          <div className="shrink-0 border-b border-border pt-[env(safe-area-inset-top)] md:pt-0">
+            <div className="flex h-16 items-center gap-3 px-4 md:hidden">
+              <span className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                <MessagesSquare className="size-5" />
+              </span>
+              <div>
+                <h1 className="font-display text-xl font-semibold leading-tight">Messages</h1>
+                <p className="text-xs text-muted-foreground">Discussions du club</p>
+              </div>
+            </div>
+            <div className="relative m-3 mt-1 md:mt-3">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Rechercher une personne…"
+                placeholder="Rechercher une discussion…"
+                aria-label="Rechercher une discussion"
                 className="h-11 rounded-full border-0 bg-muted pl-10 focus-visible:ring-1"
               />
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {!search && (
               <>
                 <p className="px-4 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Canaux</p>
@@ -575,7 +595,7 @@ function Messagerie() {
           )}
           aria-label={`Conversation ${conversationTitle}`}
         >
-          <header className="flex min-h-16 items-center gap-3 border-b border-border bg-card px-3 py-2 shadow-sm">
+          <header className="flex min-h-16 shrink-0 items-center gap-2 border-b border-border bg-card px-2 py-2 pt-[calc(0.5rem+env(safe-area-inset-top))] shadow-sm sm:px-3 md:pt-2">
             <Button
               variant="ghost"
               size="icon"
@@ -602,7 +622,7 @@ function Messagerie() {
             </div>
           </header>
 
-          <div ref={scrollRef} className="chat-pattern min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6">
+          <div ref={scrollRef} className="chat-pattern min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-3 sm:px-6 sm:py-4">
             {isLoading && (
               <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
                 <Loader2 className="mr-2 size-4 animate-spin" /> Chargement des messages…
@@ -625,6 +645,7 @@ function Messagerie() {
                 const previous = messages[index - 1];
                 const newDay = !previous || dayKey(previous.created_at) !== dayKey(message.created_at);
                 const isRead = channel === "prive" && readMessageIds.has(message.id);
+                const messageReactions = reactions.filter((item) => item.message_id === message.id && item.active);
                 return (
                   <div key={message.id}>
                     {newDay && (
@@ -634,7 +655,7 @@ function Messagerie() {
                         </span>
                       </div>
                     )}
-                    <div className={cn("mb-1.5 flex items-end gap-2", mine ? "justify-end" : "justify-start")}>
+                    <div className={cn("mb-1 flex items-end gap-1.5", mine ? "justify-end" : "justify-start")}>
                       {!mine && channel !== "prive" && (
                         <MemberAvatar
                           photoUrl={author?.photo_url}
@@ -644,10 +665,10 @@ function Messagerie() {
                       )}
                       <div
                         className={cn(
-                          "max-w-[85%] rounded-2xl px-3 py-2 shadow-sm sm:max-w-[72%]",
+                          "max-w-[88%] rounded-lg px-3 py-1.5 shadow-sm sm:max-w-[75%]",
                           mine
-                            ? "rounded-br-sm bg-primary text-primary-foreground"
-                            : "rounded-bl-sm border border-border/60 bg-card text-card-foreground",
+                            ? "rounded-br-none bg-chat-outgoing text-chat-outgoing-foreground"
+                            : "rounded-bl-none border border-border/60 bg-card text-card-foreground",
                         )}
                       >
                         {!mine && channel !== "prive" && (
@@ -659,15 +680,26 @@ function Messagerie() {
                         })()}
                         {message.contenu && <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{message.contenu}</p>}
                         {message.media_url && <Attachment path={message.media_url} mine={mine} />}
-                        <div className="mt-1 flex flex-wrap items-center gap-1">
-                          {["👍", "❤️", "😂", "😮", "😢", "🙏"].map((emoji) => {
-                            const items = reactions.filter((item) => item.message_id === message.id && item.active && item.emoji === emoji);
-                            return items.length ? <Button key={emoji} variant="ghost" size="sm" className="h-7 px-1.5 text-xs text-inherit" aria-label={`Réaction ${emoji}`} aria-pressed={items.some((item) => item.user_id === perms.userId)} disabled={react.isPending} onClick={() => react.mutate({ messageId: message.id, emoji })}>{emoji} {items.length}</Button> : null;
-                          })}
-                        </div>
-                        <div className="mt-1 flex items-center justify-end gap-1 text-[10px] opacity-75">
-                          <Button variant="ghost" size="icon" className="size-7 text-inherit" aria-label="Répondre à ce message" title="Répondre" onClick={() => setReplyTo(message)}><Reply /></Button>
-                          <Popover><PopoverTrigger asChild><Button variant="ghost" size="icon" className="size-7 text-inherit" aria-label="Réagir à ce message" title="Réagir"><SmilePlus /></Button></PopoverTrigger><PopoverContent className="flex w-auto gap-1 p-1">{["👍", "❤️", "😂", "😮", "😢", "🙏"].map((emoji) => <Button key={emoji} variant="ghost" size="icon" aria-label={`Choisir ${emoji}`} disabled={react.isPending} onClick={() => react.mutate({ messageId: message.id, emoji })}>{emoji}</Button>)}</PopoverContent></Popover>
+                        {messageReactions.length > 0 && (
+                          <div className="mt-1 flex flex-wrap items-center gap-1">
+                            {["👍", "❤️", "😂", "😮", "😢", "🙏"].map((emoji) => {
+                              const items = messageReactions.filter((item) => item.emoji === emoji);
+                              return items.length ? <Button key={emoji} variant="ghost" size="sm" className="h-6 rounded-full bg-background/15 px-1.5 text-[11px] text-inherit" aria-label={`Réaction ${emoji}`} aria-pressed={items.some((item) => item.user_id === perms.userId)} disabled={react.isPending} onClick={() => react.mutate({ messageId: message.id, emoji })}>{emoji} {items.length}</Button> : null;
+                            })}
+                          </div>
+                        )}
+                        <div className="mt-0.5 flex items-center justify-end gap-1 text-[10px] opacity-75">
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button variant="ghost" size="icon" className="size-7 text-inherit" aria-label="Actions du message" title="Répondre ou réagir"><ChevronDown className="size-4" /></Button>
+                            </PopoverTrigger>
+                            <PopoverContent align={mine ? "end" : "start"} className="w-auto p-2">
+                              <Button variant="ghost" size="sm" className="mb-1 w-full justify-start" onClick={() => setReplyTo(message)}><Reply className="size-4" />Répondre</Button>
+                              <div className="flex gap-0.5">
+                                {["👍", "❤️", "😂", "😮", "😢", "🙏"].map((emoji) => <Button key={emoji} variant="ghost" size="icon" className="size-9" aria-label={`Choisir ${emoji}`} disabled={react.isPending} onClick={() => react.mutate({ messageId: message.id, emoji })}>{emoji}</Button>)}
+                              </div>
+                            </PopoverContent>
+                          </Popover>
                           <span>{formatTime(message.created_at)}</span>
                           {mine &&
                             (isRead ? (
@@ -684,7 +716,7 @@ function Messagerie() {
             </div>
           </div>
 
-          <div className="border-t border-border bg-card p-2 sm:p-3">
+          <div className="shrink-0 border-t border-border bg-card p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:p-3 md:pb-3">
             {replyTo && <div className="mb-2 flex items-center gap-2 border-l-2 border-primary bg-muted px-3 py-2 text-xs"><Reply className="size-4 shrink-0" /><span className="min-w-0 flex-1 truncate">{replyTo.contenu || "Pièce jointe"}</span><Button variant="ghost" size="icon" aria-label="Annuler la réponse" onClick={() => setReplyTo(null)}><X /></Button></div>}
             {file && (
               <div className="mb-2 flex items-center gap-2 rounded-xl bg-muted px-3 py-2 text-xs">
@@ -706,7 +738,7 @@ function Messagerie() {
               </div>
             )}
             {file && isAudio(file.name) && <AudioPreview file={file} />}
-            <div className="flex items-end gap-1 sm:gap-2">
+            <div className="flex items-end gap-2">
               <input
                 ref={fileRef}
                 type="file"
@@ -714,50 +746,58 @@ function Messagerie() {
                 accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip"
                 onChange={(event) => setFile(event.target.files?.[0] ?? null)}
               />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-11 shrink-0 rounded-full"
-                aria-label="Joindre un fichier"
-                disabled={!canPost || send.isPending}
-                onClick={() => fileRef.current?.click()}
-              >
-                <Paperclip className="size-5" />
-              </Button>
-              <Textarea
-                placeholder={
-                  canPost
-                     ? "Message…"
-                    : channel === "prive"
-                      ? "Choisissez un membre pour discuter."
-                      : channel === "pole"
-                        ? "Vous devez appartenir à un pôle pour écrire."
-                        : "Canal réservé au bureau."
-                }
-                value={text}
-                disabled={!canPost || send.isPending}
-                onChange={(event) => setText(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                    event.preventDefault();
-                    submit();
+              <div className="flex min-h-11 min-w-0 flex-1 items-end rounded-[22px] bg-muted px-1 py-0.5">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-10 shrink-0 rounded-full"
+                  aria-label="Joindre un fichier"
+                  disabled={!canPost || send.isPending}
+                  onClick={() => fileRef.current?.click()}
+                >
+                  <Paperclip className="size-5" />
+                </Button>
+                <Textarea
+                  ref={composerRef}
+                  placeholder={
+                    canPost
+                      ? "Message"
+                      : channel === "prive"
+                        ? "Choisissez un membre pour discuter."
+                        : channel === "pole"
+                          ? "Vous devez appartenir à un pôle pour écrire."
+                          : "Canal réservé au bureau."
                   }
-                }}
-                rows={1}
-                maxLength={4000}
-                className="h-11 min-h-11 min-w-0 flex-1 resize-none rounded-2xl border-0 bg-muted px-3 py-2.5 leading-6 shadow-none focus-visible:ring-1"
-              />
-              <VoiceRecorder key={`${channel}-${peer}`} disabled={!canPost || send.isPending || !!file} onRecorded={setFile} />
-              <Button
-                size="icon"
-                className="size-11 shrink-0 rounded-full"
-                aria-label="Envoyer le message"
-                onClick={submit}
-                disabled={!canPost || send.isPending || (!text.trim() && !file)}
-              >
-                {send.isPending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
-              </Button>
+                  value={text}
+                  disabled={!canPost || send.isPending}
+                  onChange={(event) => setText(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                      event.preventDefault();
+                      submit();
+                    }
+                  }}
+                  rows={1}
+                  maxLength={4000}
+                  enterKeyHint="send"
+                  aria-label="Votre message"
+                  className="max-h-32 min-h-10 min-w-0 flex-1 resize-none self-center overflow-y-auto border-0 bg-transparent px-1 py-2 leading-6 shadow-none focus-visible:ring-0"
+                />
+              </div>
+              {!text.trim() && !file ? (
+                <VoiceRecorder key={`${channel}-${peer}`} disabled={!canPost || send.isPending} onRecorded={setFile} />
+              ) : (
+                <Button
+                  size="icon"
+                  className="size-11 shrink-0 rounded-full"
+                  aria-label="Envoyer le message"
+                  onClick={submit}
+                  disabled={!canPost || send.isPending}
+                >
+                  {send.isPending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
+                </Button>
+              )}
             </div>
 
           </div>

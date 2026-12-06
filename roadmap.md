@@ -16,6 +16,12 @@
 - [x] Simplifier la navigation et l’accueil, avec des détails soignés sur téléphone.
 - [x] Vérifier les pages principales, les deux thèmes et la navigation sur téléphone et ordinateur.
 
+# Messagerie plein écran
+
+- [ ] Donner toute la hauteur du téléphone à la liste et à la conversation ouverte.
+- [ ] Simplifier les bulles et la zone d’écriture dans le style WhatsApp.
+- [ ] Vérifier la navigation, l’envoi et l’affichage sur téléphone et ordinateur.
+
 # Stories et messagerie inspirées de WhatsApp
 
 - [x] Transformer les stories en carrousel avec lecteur immersif, progression et navigation.
